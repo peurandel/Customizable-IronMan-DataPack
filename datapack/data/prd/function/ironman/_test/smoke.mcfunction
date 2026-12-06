@@ -243,14 +243,67 @@ execute if score #t15 prd.ironman.state matches 1 run scoreboard players add #pa
 execute if score #t15 prd.ironman.state matches 1 run say [TEST_15_PASS]
 execute unless score #t15 prd.ironman.state matches 1 run say [TEST_15_FAIL]
 
+# === Test 16: Suit Station placement, armory_gantry auto-link, and broken barrel marker cleanup ===
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+setblock 2 10 0 minecraft:air
+execute positioned 2 10 0 run function prd:ironman/station/place
+scoreboard players set #t16_mid prd.ironman.state 0
+execute if block 2 10 0 minecraft:barrel if entity @e[type=minecraft:marker,tag=prd.ironman.station,tag=prd.ironman.gantry] run scoreboard players set #t16_mid prd.ironman.state 1
+# Break barrel -> station/tick must clean up marker
+setblock 2 10 0 minecraft:air
+execute as @e[type=minecraft:marker,tag=prd.ironman.station] at @s run function prd:ironman/station/tick
+scoreboard players set #t16 prd.ironman.state 0
+execute if score #t16_mid prd.ironman.state matches 1 unless entity @e[type=minecraft:marker,tag=prd.ironman.station] run scoreboard players set #t16 prd.ironman.state 1
+execute if score #t16 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t16 prd.ironman.state matches 1 run say [TEST_16_PASS]
+execute unless score #t16 prd.ironman.state matches 1 run say [TEST_16_FAIL]
+
+# === Test 17: Hybrid Suit Station physical armor install + item conservation swap ===
+execute positioned 2 10 0 run function prd:ironman/station/place
+data modify block 2 10 0 Items set value [{Slot:0b,id:"minecraft:iron_ingot",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:st_test",name:"ST-TEST",deployment_mode:"armory_gantry",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:100,max:800,regen:2},heat:{current:50,max:100,cooling:1},nano:{current:0,max:0,regen:0},ammo:{current:2,max:12}},techs:[{id:"prd:ironman/tech/flight",max_speed:200}],slots:[[{id:"prd:r1",name:"Repulsor",behavior:"prd:ironman/behavior/raycast_beam",cooldown:10,cost:{energy:20,heat:10,nano:0,ammo:0},stats:{damage:10,range:30,pierce:0,style:0}}],[],[],[],[],[],[],[]],armor:{helmet:{nano_cost:0,item:{id:"minecraft:leather_helmet",count:1}}}}}}},{Slot:1b,id:"minecraft:netherite_helmet",count:1}]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/apply_armor
+scoreboard players set #t17 prd.ironman.state 0
+execute if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.armor.helmet.item{id:"minecraft:netherite_helmet"} unless data block 2 10 0 Items[{Slot:1b}] if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:leather_helmet"}}] run scoreboard players set #t17 prd.ironman.state 1
+execute if score #t17 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t17 prd.ironman.state matches 1 run say [TEST_17_PASS]
+execute unless score #t17 prd.ironman.state matches 1 run say [TEST_17_FAIL]
+kill @e[type=minecraft:item]
+
+# === Test 18: Physical Skill/Tech module install + Dialog mode/offslot/overclock tuning ===
+data modify block 2 10 0 Items append value {Slot:5b,id:"minecraft:paper",count:1,components:{"minecraft:custom_data":{prd_ironman_skill:{id:"prd:mod_blast",name:"Blast",behavior:"prd:ironman/behavior/aoe_blast",cooldown:40,cost:{energy:50,heat:30,nano:0,ammo:0},stats:{damage:16,radius:5}}}}}
+data modify block 2 10 0 Items append value {Slot:6b,id:"minecraft:amethyst_shard",count:1,components:{"minecraft:custom_data":{prd_ironman_tech:{id:"prd:ironman/tech/flight",max_speed:360}}}}
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.st_skill 3
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/install_skill
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/install_tech
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.st_mode 5
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/set_mode
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.st_off 8
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/set_offslot
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/tune_overclock
+scoreboard players set #t18 prd.ironman.state 0
+execute unless data block 2 10 0 Items[{Slot:5b}] unless data block 2 10 0 Items[{Slot:6b}] if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.slots[2][{id:"prd:mod_blast"}] if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.techs[{id:"prd:ironman/tech/flight",max_speed:360}] if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman{deployment_mode:"nano_deploy",uses_nanoparticles:1b,offslot:7} if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.slots[0][{stats:{damage:15},cost:{energy:30,heat:15}}] run scoreboard players set #t18 prd.ironman.state 1
+execute if score #t18 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t18 prd.ironman.state matches 1 run say [TEST_18_PASS]
+execute unless score #t18 prd.ironman.state matches 1 run say [TEST_18_FAIL]
+
+# === Test 19: Suit Station recharge restores energy/nano/ammo to max and clears heat ===
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/recharge
+scoreboard players set #t19 prd.ironman.state 0
+execute if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.resources{energy:{current:800},heat:{current:0},ammo:{current:12}} run scoreboard players set #t19 prd.ironman.state 1
+execute if score #t19 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t19 prd.ironman.state matches 1 run say [TEST_19_PASS]
+execute unless score #t19 prd.ironman.state matches 1 run say [TEST_19_FAIL]
+
 # Cleanup test artifacts
 data remove storage prd:ironman ctx
-execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+setblock 2 10 0 minecraft:air
 kill @e[tag=prd.ironman._test_dummy]
 kill @e[tag=prd.ironman._test_target]
 kill @e[tag=prd.ironman.gantry]
+kill @e[tag=prd.ironman.station]
 kill @e[tag=prd.ironman.proj]
 kill @e[tag=prd.ironman.flycore]
 kill @e[type=minecraft:item]
 
-execute if score #pass prd.ironman.state matches 15 run say [PRD_SMOKE_PASS]
+execute if score #pass prd.ironman.state matches 19 run say [PRD_SMOKE_PASS]

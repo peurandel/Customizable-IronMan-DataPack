@@ -12,9 +12,15 @@ execute if score @s prd.ironman.use_cd matches 1.. run scoreboard players remove
 # Strip stray combat controller items outside combat mode (prevents smuggling/duping)
 execute unless score @s prd.ironman.combat matches 1 run clear @s *[minecraft:custom_data~{prd_ironman_ctrl:1b}]
 
-# Enable and route non-OP /trigger prd.ironman.cmd (used by 26.3 Dialog buttons)
+# Enable and route non-OP /trigger commands (used by 26.3 Dialog buttons)
 scoreboard players enable @s prd.ironman.cmd
 execute unless score @s prd.ironman.cmd matches 0 run function prd:ironman/player/on_cmd
+scoreboard players enable @s prd.ironman.st_mode
+execute if score @s prd.ironman.st_mode matches 1..5 run function prd:ironman/station/set_mode
+scoreboard players enable @s prd.ironman.st_off
+execute if score @s prd.ironman.st_off matches 1..9 run function prd:ironman/station/set_offslot
+scoreboard players enable @s prd.ironman.st_skill
+execute if score @s prd.ironman.st_skill matches 1..8 run function prd:ironman/station/install_skill
 
 # Hot-path suit tick (0 macros/tick)
 execute if entity @s[tag=prd.ironman.wearing] run function prd:ironman/suit/tick

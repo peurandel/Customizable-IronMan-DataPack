@@ -12,7 +12,7 @@
     "type": "minecraft:plain_message",
     "contents": {
       "translate": "dialog.prd.ironman.quick.body",
-      "fallback": "Quick controls for your equipped IronMan suit."
+      "fallback": "Quick controls for your equipped IronMan suit and nearby Suit Station."
     }
   },
   "columns": 2,
@@ -45,6 +45,16 @@
       "action": {
         "type": "minecraft:run_command",
         "command": "/trigger prd.ironman.cmd set 4"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.station",
+        "fallback": "Suit Station Editor"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_menu"
       }
     }
   ],

@@ -2,6 +2,9 @@
 scoreboard objectives add prd.ironman.state dummy
 scoreboard objectives add prd.ironman.pid dummy
 scoreboard objectives add prd.ironman.cmd trigger
+scoreboard objectives add prd.ironman.st_mode trigger
+scoreboard objectives add prd.ironman.st_off trigger
+scoreboard objectives add prd.ironman.st_skill trigger
 scoreboard objectives add prd.ironman.deaths deathCount
 scoreboard objectives add prd.ironman.use_cd dummy
 
@@ -48,6 +51,9 @@ data remove storage prd:ironman ctx
 
 # Ensure monotonic pid counter and math constants exist
 scoreboard players add #next_pid prd.ironman.state 0
+scoreboard players set #2 prd.ironman.state 2
+scoreboard players set #3 prd.ironman.state 3
+scoreboard players set #4 prd.ironman.state 4
 scoreboard players set #20 prd.ironman.state 20
 scoreboard players set #72 prd.ironman.state 72
 scoreboard players set #100 prd.ironman.state 100

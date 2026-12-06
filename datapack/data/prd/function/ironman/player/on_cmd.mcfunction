@@ -1,5 +1,6 @@
 # Non-OP /trigger prd.ironman.cmd router
-# 1 = toggle combat mode, 2 = unequip suit, 3 = equip from hand, 4 = diagnostics, 10 = open quick menu
+# 1=combat toggle, 2=unequip, 3=equip, 4=status, 10=quick menu
+# 20=station menu, 21=apply armor, 22=install tech, 23=recharge, 24=tune overclock, 25=tune eco
 scoreboard players operation #cmd prd.ironman.state = @s prd.ironman.cmd
 scoreboard players set @s prd.ironman.cmd 0
 
@@ -8,3 +9,9 @@ execute if score #cmd prd.ironman.state matches 2 run function prd:ironman/suit/
 execute if score #cmd prd.ironman.state matches 3 run function prd:ironman/suit/equip_from_hand
 execute if score #cmd prd.ironman.state matches 4 run function prd:ironman/suit/status
 execute if score #cmd prd.ironman.state matches 10 run dialog show @s prd:ironman/quick_menu
+execute if score #cmd prd.ironman.state matches 20 run dialog show @s prd:ironman/station_menu
+execute if score #cmd prd.ironman.state matches 21 run function prd:ironman/station/apply_armor
+execute if score #cmd prd.ironman.state matches 22 run function prd:ironman/station/install_tech
+execute if score #cmd prd.ironman.state matches 23 run function prd:ironman/station/recharge
+execute if score #cmd prd.ironman.state matches 24 run function prd:ironman/station/tune_overclock
+execute if score #cmd prd.ironman.state matches 25 run function prd:ironman/station/tune_eco

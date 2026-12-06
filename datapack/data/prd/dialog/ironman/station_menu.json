@@ -1,0 +1,93 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "dialog.prd.ironman.station.title",
+    "fallback": "Suit Station Editor"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "dialog.prd.ironman.station.body",
+      "fallback": "Barrel Slots: [0] Core | [1-4] Helmet/Chest/Legs/Boots | [5] Skill Module | [6] Tech Module"
+    },
+    "width": 320
+  },
+  "columns": 2,
+  "actions": [
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.apply_armor",
+        "fallback": "Install Armor (Slots 1-4)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 21"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.install_tech",
+        "fallback": "Install Tech (Slot 6)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 22"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.install_skill",
+        "fallback": "Install Skill (Slot 5)..."
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_install_skill"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.mode",
+        "fallback": "Deployment Mode..."
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_mode"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.offslot",
+        "fallback": "Set Unequip Slot..."
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_offslot"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.tune",
+        "fallback": "Tune Skill Output..."
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_tune"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.station.recharge",
+        "fallback": "Recharge & Resupply"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 23"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    }
+  }
+}
