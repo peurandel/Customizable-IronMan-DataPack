@@ -1,8 +1,0 @@
-{
-    "message_id": "explosion",
-    "exhaustion": 0.1,
-    "scaling": "never",
-    "effects": "hurt",
-    "death_message_type": "default"
-  }
-  

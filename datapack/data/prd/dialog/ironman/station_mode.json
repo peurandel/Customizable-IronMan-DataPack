@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:confirmation",
+  "title": {
+    "translate": "dialog.prd.ironman.station.mode.title",
+    "fallback": "Select Deployment Mode"
+  },
+  "inputs": [
+    {
+      "type": "minecraft:single_option",
+      "key": "mode",
+      "label": {
+        "translate": "dialog.prd.ironman.station.mode.label",
+        "fallback": "Mode"
+      },
+      "width": 240,
+      "options": [
+        { "id": "1", "display": "Direct Chest (Portable)", "initial": true },
+        { "id": "2", "display": "Armory Gantry (Station Only)" },
+        { "id": "3", "display": "Armor Stand Dock" },
+        { "id": "4", "display": "Remote Parts Summon (MK42)" },
+        { "id": "5", "display": "Nanoparticle Deploy" }
+      ]
+    }
+  ],
+  "yes": {
+    "label": { "translate": "gui.ok" },
+    "action": {
+      "type": "minecraft:dynamic/run_command",
+      "template": "/trigger prd.ironman.st_mode set $(mode)"
+    }
+  },
+  "no": {
+    "label": { "translate": "gui.cancel" }
+  }
+}

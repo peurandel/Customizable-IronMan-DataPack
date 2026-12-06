@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:confirmation",
+  "title": {
+    "translate": "dialog.prd.ironman.station.skill.title",
+    "fallback": "Install Skill Module (Barrel Slot 5)"
+  },
+  "inputs": [
+    {
+      "type": "minecraft:single_option",
+      "key": "slot",
+      "label": {
+        "translate": "dialog.prd.ironman.station.skill.label",
+        "fallback": "Target Hotbar Slot"
+      },
+      "options": [
+        { "id": "1", "display": "Slot 1", "initial": true },
+        { "id": "2", "display": "Slot 2" },
+        { "id": "3", "display": "Slot 3" },
+        { "id": "4", "display": "Slot 4" },
+        { "id": "5", "display": "Slot 5" },
+        { "id": "6", "display": "Slot 6" },
+        { "id": "7", "display": "Slot 7" },
+        { "id": "8", "display": "Slot 8" }
+      ]
+    }
+  ],
+  "yes": {
+    "label": { "translate": "gui.ok" },
+    "action": {
+      "type": "minecraft:dynamic/run_command",
+      "template": "/trigger prd.ironman.st_skill set $(slot)"
+    }
+  },
+  "no": {
+    "label": { "translate": "gui.cancel" }
+  }
+}

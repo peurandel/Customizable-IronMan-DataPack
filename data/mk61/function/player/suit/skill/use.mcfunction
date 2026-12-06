@@ -1,1 +1,0 @@
-$function mk61:player/suit/skill/slot/$(id)/main with storage prd:this usedskill

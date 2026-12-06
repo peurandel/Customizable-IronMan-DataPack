@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "dialog.prd.ironman.orbit.title",
+    "fallback": "Veronica Orbit Satellite"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "dialog.prd.ironman.orbit.body",
+      "fallback": "Request orbital support from the Veronica satellite: emergency suit drop, resupply pod, ion strike, or target scan."
+    }
+  },
+  "columns": 2,
+  "actions": [
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.orbit.upload",
+        "fallback": "Upload Held Core to Orbit"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.orbit_cmd set 5"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.orbit.drop",
+        "fallback": "Emergency Suit Drop"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.orbit_cmd set 1"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.orbit.resupply",
+        "fallback": "Resupply Pod (Ammo/E/Nano)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.orbit_cmd set 2"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.orbit.strike",
+        "fallback": "Orbital Ion Strike (300 E)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.orbit_cmd set 3"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.orbit.scan",
+        "fallback": "Satellite Target Scan (40 E)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.orbit_cmd set 4"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    },
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "prd:ironman/quick_menu"
+    }
+  }
+}

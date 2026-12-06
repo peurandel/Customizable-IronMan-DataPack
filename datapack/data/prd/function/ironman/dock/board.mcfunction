@@ -1,0 +1,23 @@
+# Board nearest owner-protected docked suit within 5 blocks (/trigger prd.ironman.cmd set 30)
+execute unless score @s prd.ironman.pid matches 1.. run function prd:ironman/player/ensure_pid
+execute if entity @s[tag=prd.ironman.wearing] run return run tellraw @s {text:"[IronMan] Already wearing a suit.",color:"red"}
+execute unless entity @e[type=minecraft:mannequin,tag=prd.ironman.dock,distance=..5] run return run tellraw @s {translate:"prd.ironman.msg.dock_none",fallback:"[IronMan] No docked suit within 5 blocks.",color:"red"}
+
+execute as @e[type=minecraft:mannequin,tag=prd.ironman.dock,distance=..5,sort=nearest,limit=1] run tag @s add prd.ironman.dock_target
+scoreboard players operation #dock_owner prd.ironman.state = @e[tag=prd.ironman.dock_target,limit=1] prd.ironman.p_owner
+execute unless score #dock_owner prd.ironman.state = @s prd.ironman.pid run tag @e[tag=prd.ironman.dock_target] remove prd.ironman.dock_target
+execute unless score #dock_owner prd.ironman.state = @s prd.ironman.pid run return run tellraw @s {translate:"prd.ironman.msg.dock_not_owner",fallback:"[IronMan] This docked suit belongs to another pilot.",color:"red"}
+
+data remove storage prd:ironman ctx
+execute store result storage prd:ironman ctx.did int 1 run scoreboard players get @e[tag=prd.ironman.dock_target,limit=1] prd.ironman.dock_id
+function prd:ironman/dock/load_db with storage prd:ironman ctx
+data modify storage prd:ironman ctx.from_dock set value 1b
+
+execute store result score #ok prd.ironman.state run function prd:ironman/suit/equip_core
+execute if score #ok prd.ironman.state matches 1 store result storage prd:ironman ctx.did int 1 run scoreboard players get @e[tag=prd.ironman.dock_target,limit=1] prd.ironman.dock_id
+execute if score #ok prd.ironman.state matches 1 run function prd:ironman/dock/clear_db with storage prd:ironman ctx
+execute if score #ok prd.ironman.state matches 1 run kill @e[tag=prd.ironman.dock_target]
+
+tag @e[tag=prd.ironman.dock_target] remove prd.ironman.dock_target
+data remove storage prd:ironman ctx
+return run scoreboard players get #ok prd.ironman.state

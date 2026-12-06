@@ -1,0 +1,118 @@
+# Unified Deployment Contract (expects storage prd:ironman ctx.core_item)
+# Returns 1 on success, 0 on rejection.
+execute unless score @s prd.ironman.pid matches 1.. run function prd:ironman/player/ensure_pid
+execute if entity @s[tag=prd.ironman.wearing] run return run tellraw @s {text:"[IronMan] Already wearing a suit.",color:"red"}
+execute unless data storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman{schema:2} run return 0
+
+data modify storage prd:ironman ctx.core set from storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman
+
+# Resolve deployment_mode string -> numeric code (0..4)
+scoreboard players set #mode prd.ironman.state -1
+execute if data storage prd:ironman ctx.core{deployment_mode:"direct_chest"} run scoreboard players set #mode prd.ironman.state 0
+execute if data storage prd:ironman ctx.core{deployment_mode:"armory_gantry"} run scoreboard players set #mode prd.ironman.state 1
+execute if data storage prd:ironman ctx.core{deployment_mode:"armor_stand_dock"} run scoreboard players set #mode prd.ironman.state 2
+execute if data storage prd:ironman ctx.core{deployment_mode:"remote_parts_summon"} run scoreboard players set #mode prd.ironman.state 3
+execute if data storage prd:ironman ctx.core{deployment_mode:"nano_deploy"} run scoreboard players set #mode prd.ironman.state 4
+
+execute if score #mode prd.ironman.state matches -1 run return run tellraw @s {text:"[IronMan] Unknown deployment_mode in suit core.",color:"red"}
+
+# Mode gate checks (non-destructive rejection)
+execute if score #mode prd.ironman.state matches 1 unless entity @e[type=minecraft:marker,tag=prd.ironman.gantry,distance=..6] run return run tellraw @s {text:"[IronMan] ARMORY_GANTRY suits can only be equipped at a Suit Station/Gantry.",color:"red"}
+execute if score #mode prd.ironman.state matches 2 unless data storage prd:ironman ctx.from_dock run return run function prd:ironman/dock/spawn_dock
+execute if score #mode prd.ironman.state matches 4 unless data storage prd:ironman ctx.core{uses_nanoparticles:1b} run return run tellraw @s {text:"[IronMan] NANO_DEPLOY requires uses_nanoparticles:1b on the core.",color:"red"}
+
+# Backup existing player armor before touching equipment slots
+data modify storage prd:ironman ctx.saved_armor set value {}
+execute if data entity @s equipment.head.id run data modify storage prd:ironman ctx.saved_armor.head set from entity @s equipment.head
+execute if data entity @s equipment.chest.id run data modify storage prd:ironman ctx.saved_armor.chest set from entity @s equipment.chest
+execute if data entity @s equipment.legs.id run data modify storage prd:ironman ctx.saved_armor.legs set from entity @s equipment.legs
+execute if data entity @s equipment.feet.id run data modify storage prd:ironman ctx.saved_armor.feet set from entity @s equipment.feet
+
+item replace entity @s armor.head with minecraft:air
+item replace entity @s armor.chest with minecraft:air
+item replace entity @s armor.legs with minecraft:air
+item replace entity @s armor.feet with minecraft:air
+
+# Strip Slot byte from core_item if copied from SelectedItem
+data remove storage prd:ironman ctx.core_item.Slot
+
+# Persist into Cold Storage keyed by pid (event-only macro)
+execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get @s prd.ironman.pid
+function prd:ironman/suit/equip_save_db with storage prd:ironman ctx
+
+# Hydrate hot-path scoreboards (0 macros/tick after this)
+scoreboard players operation @s prd.ironman.deploy_mode = #mode prd.ironman.state
+scoreboard players set @s prd.ironman.uses_nano 0
+execute if data storage prd:ironman ctx.core{uses_nanoparticles:1b} run scoreboard players set @s prd.ironman.uses_nano 1
+scoreboard players set @s prd.ironman.combat 0
+scoreboard players set @s prd.ironman.overheated 0
+scoreboard players set @s prd.ironman.wear_cd 0
+scoreboard players set @s prd.ironman.offslot 8
+execute store result score @s prd.ironman.offslot run data get storage prd:ironman ctx.core.offslot
+
+scoreboard players set @s prd.ironman.energy 0
+scoreboard players set @s prd.ironman.max_energy 1000
+scoreboard players set @s prd.ironman.regen_e 0
+execute store result score @s prd.ironman.energy run data get storage prd:ironman ctx.core.resources.energy.current
+execute store result score @s prd.ironman.max_energy run data get storage prd:ironman ctx.core.resources.energy.max
+execute store result score @s prd.ironman.regen_e run data get storage prd:ironman ctx.core.resources.energy.regen
+
+scoreboard players set @s prd.ironman.heat 0
+scoreboard players set @s prd.ironman.max_heat 100
+scoreboard players set @s prd.ironman.cooling 1
+execute store result score @s prd.ironman.heat run data get storage prd:ironman ctx.core.resources.heat.current
+execute store result score @s prd.ironman.max_heat run data get storage prd:ironman ctx.core.resources.heat.max
+execute store result score @s prd.ironman.cooling run data get storage prd:ironman ctx.core.resources.heat.cooling
+
+scoreboard players set @s prd.ironman.nano 0
+scoreboard players set @s prd.ironman.max_nano 0
+scoreboard players set @s prd.ironman.regen_n 0
+execute store result score @s prd.ironman.nano run data get storage prd:ironman ctx.core.resources.nano.current
+execute store result score @s prd.ironman.max_nano run data get storage prd:ironman ctx.core.resources.nano.max
+execute store result score @s prd.ironman.regen_n run data get storage prd:ironman ctx.core.resources.nano.regen
+
+scoreboard players set @s prd.ironman.ammo 0
+scoreboard players set @s prd.ironman.max_ammo 0
+execute store result score @s prd.ironman.ammo run data get storage prd:ironman ctx.core.resources.ammo.current
+execute store result score @s prd.ironman.max_ammo run data get storage prd:ironman ctx.core.resources.ammo.max
+
+# Tag configured armor pieces for 0-macro nano formation checks
+tag @s remove prd.ironman.cfg_head
+tag @s remove prd.ironman.cfg_chest
+tag @s remove prd.ironman.cfg_legs
+tag @s remove prd.ironman.cfg_feet
+execute if data storage prd:ironman ctx.core.armor.helmet.item.id run tag @s add prd.ironman.cfg_head
+execute if data storage prd:ironman ctx.core.armor.chestplate.item.id run tag @s add prd.ironman.cfg_chest
+execute if data storage prd:ironman ctx.core.armor.leggings.item.id run tag @s add prd.ironman.cfg_legs
+execute if data storage prd:ironman ctx.core.armor.boots.item.id run tag @s add prd.ironman.cfg_feet
+
+# Cache tech bitmask (bit 0 = flight) & configurable max_fly_speed
+scoreboard players set @s prd.ironman.tech_mask 0
+scoreboard players set @s prd.ironman.max_fly_speed 0
+scoreboard players set @s prd.ironman.fly_speed 0
+scoreboard players set @s prd.ironman.fly_tick 0
+execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players add @s prd.ironman.tech_mask 1
+execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players set @s prd.ironman.max_fly_speed 200
+execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed store result score @s prd.ironman.max_fly_speed run data get storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed
+
+tag @s add prd.ironman.wearing
+tag @s add prd.ironman.this
+# Immediate full armor equip for direct_chest (0), armory_gantry (1), and close-boarded armor_stand_dock (2)
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 0..2 run function prd:ironman/suit/wear_all
+tag @s remove prd.ironman.this
+
+# Autonomous homing parts launch: from docked mannequin (ctx.dock_parts_launch) OR remote_parts_summon (mode 3)
+scoreboard players set @s prd.ironman.arrived_mask 0
+scoreboard players set @s prd.ironman.parts_timer 0
+execute if data storage prd:ironman ctx.dock_parts_launch run function prd:ironman/parts/sync_mask
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players operation #pid prd.ironman.state = @s prd.ironman.pid
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 at @e[tag=prd.ironman.dock_target,limit=1] run function prd:ironman/parts/launch_from_dock
+
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 run function prd:ironman/parts/sync_mask
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/launch_all
+
+playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.6 1.4
+tellraw @s [{text:"[IronMan] Suit deployed: ",color:"aqua"},{nbt:"ctx.core.name",storage:"prd:ironman",color:"gold"}]
+return 1

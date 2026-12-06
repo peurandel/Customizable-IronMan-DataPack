@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "dialog.prd.ironman.station.tune.title",
+    "fallback": "Tune Primary Skill Output (Slot 1)"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "dialog.prd.ironman.station.tune.body",
+      "fallback": "Adjust power and energy/heat consumption on the first skill in Slot 1."
+    }
+  },
+  "columns": 2,
+  "actions": [
+    {
+      "label": { "translate": "dialog.prd.ironman.station.tune.overclock", "fallback": "Overclock (+50%% Dmg / +50%% Cost)" },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 24"
+      }
+    },
+    {
+      "label": { "translate": "dialog.prd.ironman.station.tune.eco", "fallback": "Eco Mode (-25%% Dmg / -25%% Cost)" },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 25"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": { "translate": "gui.back" }
+  }
+}

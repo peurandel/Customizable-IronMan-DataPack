@@ -1,0 +1,5 @@
+# 0-macro speed-tiered inertia turning: faster flight = wider banking radius
+execute if score #f_spd prd.ironman.state matches ..40 anchored eyes rotated as @e[tag=prd.ironman.pilot,limit=1] positioned ^ ^ ^4 rotated as @s positioned ^ ^ ^2 facing entity @s eyes facing ^ ^ ^-1 positioned as @s run tp @s ~ ~ ~ ~ ~
+execute if score #f_spd prd.ironman.state matches 41..120 anchored eyes rotated as @e[tag=prd.ironman.pilot,limit=1] positioned ^ ^ ^4 rotated as @s positioned ^ ^ ^8 facing entity @s eyes facing ^ ^ ^-1 positioned as @s run tp @s ~ ~ ~ ~ ~
+execute if score #f_spd prd.ironman.state matches 121..260 anchored eyes rotated as @e[tag=prd.ironman.pilot,limit=1] positioned ^ ^ ^3 rotated as @s positioned ^ ^ ^16 facing entity @s eyes facing ^ ^ ^-1 positioned as @s run tp @s ~ ~ ~ ~ ~
+execute if score #f_spd prd.ironman.state matches 261.. anchored eyes rotated as @e[tag=prd.ironman.pilot,limit=1] positioned ^ ^ ^2 rotated as @s positioned ^ ^ ^32 facing entity @s eyes facing ^ ^ ^-1 positioned as @s run tp @s ~ ~ ~ ~ ~

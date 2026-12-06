@@ -1,1 +1,0 @@
-$data remove storage prd:db '$(UUID)'

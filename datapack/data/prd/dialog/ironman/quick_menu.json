@@ -1,0 +1,86 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "dialog.prd.ironman.quick.title",
+    "fallback": "IronMan Suit Control"
+  },
+  "external_title": {
+    "translate": "dialog.prd.ironman.quick.external",
+    "fallback": "IronMan Suit"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "dialog.prd.ironman.quick.body",
+      "fallback": "Quick controls for your equipped IronMan suit and nearby Suit Station."
+    }
+  },
+  "columns": 2,
+  "actions": [
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.combat",
+        "fallback": "Toggle Combat Mode"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 1"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.unequip",
+        "fallback": "Unequip Suit"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 2"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.status",
+        "fallback": "Suit Diagnostics"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 4"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.station",
+        "fallback": "Suit Station Editor"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/station_menu"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.parts",
+        "fallback": "Parts & Suit Dock"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/parts_menu"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.orbit",
+        "fallback": "Veronica Orbit Satellite"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/orbit_menu"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.done"
+    }
+  }
+}

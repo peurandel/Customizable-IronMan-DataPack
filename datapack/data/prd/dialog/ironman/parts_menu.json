@@ -1,0 +1,116 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "translate": "dialog.prd.ironman.parts.title",
+    "fallback": "Autonomous Parts & Suit Dock"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "translate": "dialog.prd.ironman.parts.body",
+      "fallback": "Toggle individual MK42 autonomous parts or interact with your nearest Hall-of-Armor Suit Dock (within 5 blocks)."
+    }
+  },
+  "columns": 2,
+  "actions": [
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.parts.head",
+        "fallback": "Toggle Helmet"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.part_cmd set 1"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.parts.chest",
+        "fallback": "Toggle Chestplate"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.part_cmd set 2"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.parts.legs",
+        "fallback": "Toggle Leggings"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.part_cmd set 3"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.parts.feet",
+        "fallback": "Toggle Boots"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.part_cmd set 4"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.parts.recall_all",
+        "fallback": "Recall All Parts"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.part_cmd set 5"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.board",
+        "fallback": "Board Docked Suit"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 30"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.reclaim",
+        "fallback": "Reclaim Docked Core"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 31"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.summon_parts",
+        "fallback": "Summon Parts from Dock (96m)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 32"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.dock_hand",
+        "fallback": "Dock Held Core"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 33"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "translate": "gui.back"
+    },
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "prd:ironman/quick_menu"
+    }
+  }
+}

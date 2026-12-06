@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "use_core": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "prd_ironman": {
+                "schema": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "prd:ironman/suit/on_core_use"
+  }
+}
