@@ -15,6 +15,9 @@ scoreboard objectives add prd.ironman.tech_mask dummy
 scoreboard objectives add prd.ironman.wear_cd dummy
 scoreboard objectives add prd.ironman.cd dummy
 scoreboard objectives add prd.ironman.ctrl_cd dummy
+scoreboard objectives add prd.ironman.fly_speed dummy
+scoreboard objectives add prd.ironman.max_fly_speed dummy
+scoreboard objectives add prd.ironman.fly_tick dummy
 
 # Zero-macro projectile runtime scoreboards
 scoreboard objectives add prd.ironman.p_owner dummy
@@ -43,8 +46,11 @@ execute unless data storage prd:ironman players run data modify storage prd:iron
 data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
 data remove storage prd:ironman ctx
 
-# Ensure monotonic pid counter exists
+# Ensure monotonic pid counter and math constants exist
 scoreboard players add #next_pid prd.ironman.state 0
+scoreboard players set #20 prd.ironman.state 20
+scoreboard players set #72 prd.ironman.state 72
+scoreboard players set #100 prd.ironman.state 100
 scoreboard players set #loaded prd.ironman.state 1
 
 # Extensibility hook: built-in pack and external addons register skills/techs here

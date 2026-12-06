@@ -24,6 +24,9 @@ execute store result storage prd:ironman ctx.core_item.components."minecraft:cus
 execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.nano.current int 1 run scoreboard players get @s prd.ironman.nano
 execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.ammo.current int 1 run scoreboard players get @s prd.ironman.ammo
 
+# Stop active flight cleanly before clearing DB/tags
+execute if entity @s[tag=prd.ironman.flying] run function prd:ironman/fly/stop
+
 # Exit combat mode safely before wiping DB (defer_return keeps saved_offhand for post-respawn)
 execute if score @s prd.ironman.combat matches 1 unless data storage prd:ironman ctx.defer_return run data modify storage prd:ironman ctx.suppress_msg set value 1b
 execute if score @s prd.ironman.combat matches 1 unless data storage prd:ironman ctx.defer_return run function prd:ironman/suit/combat_off

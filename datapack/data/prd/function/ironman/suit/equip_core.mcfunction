@@ -87,9 +87,14 @@ execute if data storage prd:ironman ctx.core.armor.chestplate.item.id run tag @s
 execute if data storage prd:ironman ctx.core.armor.leggings.item.id run tag @s add prd.ironman.cfg_legs
 execute if data storage prd:ironman ctx.core.armor.boots.item.id run tag @s add prd.ironman.cfg_feet
 
-# Cache tech bitmask (bit 0 = flight)
+# Cache tech bitmask (bit 0 = flight) & configurable max_fly_speed
 scoreboard players set @s prd.ironman.tech_mask 0
+scoreboard players set @s prd.ironman.max_fly_speed 0
+scoreboard players set @s prd.ironman.fly_speed 0
+scoreboard players set @s prd.ironman.fly_tick 0
 execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players add @s prd.ironman.tech_mask 1
+execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players set @s prd.ironman.max_fly_speed 200
+execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed store result score @s prd.ironman.max_fly_speed run data get storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed
 
 tag @s add prd.ironman.wearing
 tag @s add prd.ironman.this

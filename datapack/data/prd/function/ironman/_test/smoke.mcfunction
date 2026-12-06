@@ -188,6 +188,61 @@ execute if score #t12 prd.ironman.state matches 1 run scoreboard players add #pa
 execute if score #t12 prd.ironman.state matches 1 run say [TEST_12_PASS]
 execute unless score #t12 prd.ironman.state matches 1 run say [TEST_12_FAIL]
 
+# === Test 13: Flight start + boots vs no-boots speed cap + forward movement + energy drain ===
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0 0 0
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set value {id:"minecraft:heart_of_the_sea",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_fly",name:"TEST-FLY",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[{id:"prd:ironman/tech/flight",max_speed:200}],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:iron_chestplate",count:1}},boots:{nano_cost:0,item:{id:"minecraft:iron_boots",count:1}}}}}}}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/start
+# Accelerate 7 times with boots -> fly_speed = 28 (>20), move_tick advances +Z (0.2 blocks)
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/move_tick
+scoreboard players set #t13_mid prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=prd.ironman.flying] if entity @e[type=minecraft:marker,tag=prd.ironman.flycore] if score @s prd.ironman.fly_speed matches 28 if score @s prd.ironman.energy matches 493 run scoreboard players set #t13_mid prd.ironman.state 1
+# Remove boots -> accelerate must clamp fly_speed to 20
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.feet with minecraft:air
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/accelerate
+scoreboard players set #t13 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #t13_mid prd.ironman.state matches 1 if score @s prd.ironman.fly_speed matches 20 run scoreboard players set #t13 prd.ironman.state 1
+execute if score #t13 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t13 prd.ironman.state matches 1 run say [TEST_13_PASS]
+execute unless score #t13 prd.ironman.state matches 1 run say [TEST_13_FAIL]
+
+# === Test 14: High-speed wall collision cleanly disengages flight and kills flycore ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0 0 0
+tp @e[type=minecraft:marker,tag=prd.ironman.flycore,limit=1] 0 10 0 0 0
+setblock 0 10 2 minecraft:stone
+setblock 0 11 2 minecraft:stone
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.fly_speed 200
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/move_tick
+setblock 0 10 2 minecraft:air
+setblock 0 11 2 minecraft:air
+scoreboard players set #t14 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_speed matches 0 unless entity @e[type=minecraft:marker,tag=prd.ironman.flycore] run scoreboard players set #t14 prd.ironman.state 1
+execute if score #t14 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t14 prd.ironman.state matches 1 run say [TEST_14_PASS]
+execute unless score #t14 prd.ironman.state matches 1 run say [TEST_14_FAIL]
+
+# === Test 15: Overheat automatically disengages flight and cleans up flycore ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0 0 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/start
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.heat 100
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.overheated 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+scoreboard players set #t15 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=!prd.ironman.flying] unless entity @e[type=minecraft:marker,tag=prd.ironman.flycore] run scoreboard players set #t15 prd.ironman.state 1
+execute if score #t15 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t15 prd.ironman.state matches 1 run say [TEST_15_PASS]
+execute unless score #t15 prd.ironman.state matches 1 run say [TEST_15_FAIL]
+
 # Cleanup test artifacts
 data remove storage prd:ironman ctx
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
@@ -195,6 +250,7 @@ kill @e[tag=prd.ironman._test_dummy]
 kill @e[tag=prd.ironman._test_target]
 kill @e[tag=prd.ironman.gantry]
 kill @e[tag=prd.ironman.proj]
+kill @e[tag=prd.ironman.flycore]
 kill @e[type=minecraft:item]
 
-execute if score #pass prd.ironman.state matches 12 run say [PRD_SMOKE_PASS]
+execute if score #pass prd.ironman.state matches 15 run say [PRD_SMOKE_PASS]
