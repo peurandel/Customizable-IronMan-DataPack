@@ -18,8 +18,7 @@ execute if score #mode prd.ironman.state matches -1 run return run tellraw @s {t
 
 # Mode gate checks (non-destructive rejection)
 execute if score #mode prd.ironman.state matches 1 unless entity @e[type=minecraft:marker,tag=prd.ironman.gantry,distance=..6] run return run tellraw @s {text:"[IronMan] ARMORY_GANTRY suits can only be equipped at a Suit Station/Gantry.",color:"red"}
-execute if score #mode prd.ironman.state matches 2 run return run tellraw @s {text:"[IronMan] ARMOR_STAND_DOCK mode is scheduled for Milestone 6.",color:"yellow"}
-execute if score #mode prd.ironman.state matches 3 run return run tellraw @s {text:"[IronMan] REMOTE_PARTS_SUMMON (MK42) mode is scheduled for Milestone 6.",color:"yellow"}
+execute if score #mode prd.ironman.state matches 2 unless data storage prd:ironman ctx.from_dock run return run function prd:ironman/dock/spawn_dock
 execute if score #mode prd.ironman.state matches 4 unless data storage prd:ironman ctx.core{uses_nanoparticles:1b} run return run tellraw @s {text:"[IronMan] NANO_DEPLOY requires uses_nanoparticles:1b on the core.",color:"red"}
 
 # Backup existing player armor before touching equipment slots
@@ -98,9 +97,16 @@ execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"
 
 tag @s add prd.ironman.wearing
 tag @s add prd.ironman.this
-# Immediate full armor equip for direct_chest (0) and armory_gantry (1)
-execute if score @s prd.ironman.deploy_mode matches 0..1 run function prd:ironman/suit/wear_all
+# Immediate full armor equip for direct_chest (0), armory_gantry (1), and boarded armor_stand_dock (2)
+execute if score @s prd.ironman.deploy_mode matches 0..2 run function prd:ironman/suit/wear_all
 tag @s remove prd.ironman.this
+
+# Autonomous homing parts launch for remote_parts_summon (3, MK42)
+scoreboard players set @s prd.ironman.arrived_mask 0
+scoreboard players set @s prd.ironman.parts_timer 0
+execute if score @s prd.ironman.deploy_mode matches 3 run function prd:ironman/parts/sync_mask
+execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
+execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/launch_all
 
 playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.6 1.4
 tellraw @s [{text:"[IronMan] Suit deployed: ",color:"aqua"},{nbt:"ctx.core.name",storage:"prd:ironman",color:"gold"}]

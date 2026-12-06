@@ -25,5 +25,22 @@
   "dialog.prd.ironman.station.tune.title": "Tune Primary Skill Output (Slot 1)",
   "dialog.prd.ironman.station.tune.body": "Adjust power and energy/heat consumption on the first skill in Slot 1.",
   "dialog.prd.ironman.station.tune.overclock": "Overclock (+50%% Dmg / +50%% Cost)",
-  "dialog.prd.ironman.station.tune.eco": "Eco Mode (-25%% Dmg / -25%% Cost)"
+  "dialog.prd.ironman.station.tune.eco": "Eco Mode (-25%% Dmg / -25%% Cost)",
+  "dialog.prd.ironman.quick.parts": "Parts & Suit Dock",
+  "dialog.prd.ironman.parts.title": "Autonomous Parts & Suit Dock",
+  "dialog.prd.ironman.parts.body": "Toggle individual MK42 autonomous parts or interact with your nearest Hall-of-Armor Suit Dock (within 5 blocks).",
+  "dialog.prd.ironman.parts.head": "Toggle Helmet",
+  "dialog.prd.ironman.parts.chest": "Toggle Chestplate",
+  "dialog.prd.ironman.parts.legs": "Toggle Leggings",
+  "dialog.prd.ironman.parts.feet": "Toggle Boots",
+  "dialog.prd.ironman.parts.recall_all": "Recall All Parts",
+  "dialog.prd.ironman.dock.board": "Board Docked Suit",
+  "dialog.prd.ironman.dock.reclaim": "Reclaim Docked Core",
+  "prd.ironman.msg.parts_complete": "[IronMan] All autonomous parts assembled!",
+  "prd.ironman.msg.parts_timeout": "[IronMan] Autonomous assembly timed out — rolling back and returning core.",
+  "prd.ironman.msg.parts_mode_req": "[IronMan] Requires an active MK42 (remote_parts_summon) suit.",
+  "prd.ironman.msg.dock_placed": "[IronMan] Suit docked: ",
+  "prd.ironman.msg.dock_none": "[IronMan] No docked suit within 5 blocks.",
+  "prd.ironman.msg.dock_not_owner": "[IronMan] This docked suit belongs to another pilot.",
+  "prd.ironman.msg.dock_reclaimed": "[IronMan] Docked suit reclaimed into core."
 }

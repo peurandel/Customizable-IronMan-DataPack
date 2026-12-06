@@ -25,5 +25,22 @@
   "dialog.prd.ironman.station.tune.title": "주 스킬 출력 튜닝 (슬롯 1)",
   "dialog.prd.ironman.station.tune.body": "슬롯 1 첫 번째 스킬의 위력과 에너지·발열 소모량을 조정합니다.",
   "dialog.prd.ironman.station.tune.overclock": "오버클럭 (위력/소모 +50%%)",
-  "dialog.prd.ironman.station.tune.eco": "절전 튜닝 (위력/소모 -25%%)"
+  "dialog.prd.ironman.station.tune.eco": "절전 튜닝 (위력/소모 -25%%)",
+  "dialog.prd.ironman.quick.parts": "자율 파츠 & 슈트 도킹",
+  "dialog.prd.ironman.parts.title": "자율 파츠 & 슈트 도킹 제어",
+  "dialog.prd.ironman.parts.body": "MK42 개별 자율 파츠를 착탈하거나 반경 5블록 내 도킹된 슈트에 탑승·회수합니다.",
+  "dialog.prd.ironman.parts.head": "투구 착탈/소환",
+  "dialog.prd.ironman.parts.chest": "흉갑 착탈/소환",
+  "dialog.prd.ironman.parts.legs": "각반 착탈/소환",
+  "dialog.prd.ironman.parts.feet": "부츠 착탈/소환",
+  "dialog.prd.ironman.parts.recall_all": "누락 파츠 전체 소환",
+  "dialog.prd.ironman.dock.board": "도킹 슈트 탑승",
+  "dialog.prd.ironman.dock.reclaim": "도킹 슈트 코어 회수",
+  "prd.ironman.msg.parts_complete": "[IronMan] 모든 자율 파츠 합체 완료!",
+  "prd.ironman.msg.parts_timeout": "[IronMan] 자율 합체 시간 초과 — 안전 롤백 후 코어를 반환합니다.",
+  "prd.ironman.msg.parts_mode_req": "[IronMan] MK42 (remote_parts_summon) 슈트 착용 중에만 사용할 수 있습니다.",
+  "prd.ironman.msg.dock_placed": "[IronMan] 슈트 도킹 완료: ",
+  "prd.ironman.msg.dock_none": "[IronMan] 반경 5블록 내에 도킹된 슈트가 없습니다.",
+  "prd.ironman.msg.dock_not_owner": "[IronMan] 다른 파일럿 소유의 도킹 슈트입니다.",
+  "prd.ironman.msg.dock_reclaimed": "[IronMan] 도킹 슈트를 코어로 회수했습니다."
 }

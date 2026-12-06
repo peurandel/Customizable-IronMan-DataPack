@@ -56,6 +56,16 @@
         "type": "minecraft:show_dialog",
         "dialog": "prd:ironman/station_menu"
       }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.parts",
+        "fallback": "Parts & Suit Dock"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/parts_menu"
+      }
     }
   ],
   "exit_action": {

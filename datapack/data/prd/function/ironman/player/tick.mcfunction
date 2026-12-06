@@ -21,6 +21,8 @@ scoreboard players enable @s prd.ironman.st_off
 execute if score @s prd.ironman.st_off matches 1..9 run function prd:ironman/station/set_offslot
 scoreboard players enable @s prd.ironman.st_skill
 execute if score @s prd.ironman.st_skill matches 1..8 run function prd:ironman/station/install_skill
+scoreboard players enable @s prd.ironman.part_cmd
+execute if score @s prd.ironman.part_cmd matches 1..5 run function prd:ironman/parts/toggle_part
 
 # Hot-path suit tick (0 macros/tick)
 execute if entity @s[tag=prd.ironman.wearing] run function prd:ironman/suit/tick

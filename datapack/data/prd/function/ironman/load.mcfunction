@@ -5,12 +5,16 @@ scoreboard objectives add prd.ironman.cmd trigger
 scoreboard objectives add prd.ironman.st_mode trigger
 scoreboard objectives add prd.ironman.st_off trigger
 scoreboard objectives add prd.ironman.st_skill trigger
+scoreboard objectives add prd.ironman.part_cmd trigger
 scoreboard objectives add prd.ironman.deaths deathCount
 scoreboard objectives add prd.ironman.use_cd dummy
 
 # Deployment & suit mode state
 scoreboard objectives add prd.ironman.deploy_mode dummy
 scoreboard objectives add prd.ironman.uses_nano dummy
+scoreboard objectives add prd.ironman.arrived_mask dummy
+scoreboard objectives add prd.ironman.parts_timer dummy
+scoreboard objectives add prd.ironman.dock_id dummy
 scoreboard objectives add prd.ironman.combat dummy
 scoreboard objectives add prd.ironman.slot dummy
 scoreboard objectives add prd.ironman.offslot dummy
@@ -44,13 +48,15 @@ scoreboard objectives add prd.ironman.regen_n dummy
 scoreboard objectives add prd.ironman.ammo dummy
 scoreboard objectives add prd.ironman.max_ammo dummy
 
-# Initialize persistent storage root only if absent so /reload preserves player data
+# Initialize persistent storage roots only if absent so /reload preserves player & dock data
 execute unless data storage prd:ironman players run data modify storage prd:ironman players set value {}
+execute unless data storage prd:ironman docks run data modify storage prd:ironman docks set value {}
 data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
 data remove storage prd:ironman ctx
 
-# Ensure monotonic pid counter and math constants exist
+# Ensure monotonic counters and math constants exist
 scoreboard players add #next_pid prd.ironman.state 0
+scoreboard players add #next_dock prd.ironman.state 0
 scoreboard players set #2 prd.ironman.state 2
 scoreboard players set #3 prd.ironman.state 3
 scoreboard players set #4 prd.ironman.state 4

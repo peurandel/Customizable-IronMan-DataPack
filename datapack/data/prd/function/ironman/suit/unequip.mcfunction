@@ -33,12 +33,17 @@ execute if score @s prd.ironman.combat matches 1 unless data storage prd:ironman
 execute if score @s prd.ironman.combat matches 1 if data storage prd:ironman ctx.defer_return run clear @s *[minecraft:custom_data~{prd_ironman_ctrl:1b}]
 execute if score @s prd.ironman.combat matches 1 if data storage prd:ironman ctx.defer_return if items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] run item replace entity @s weapon.offhand with minecraft:air
 
-# Clear wearing/mode state immediately
+# Clean up any in-flight MK42 parts and clear wearing/mode state immediately
+scoreboard players operation #unequip_mode prd.ironman.state = @s prd.ironman.deploy_mode
+function prd:ironman/parts/cleanup_owner
 tag @s remove prd.ironman.wearing
 tag @s remove prd.ironman.cfg_head
 tag @s remove prd.ironman.cfg_chest
 tag @s remove prd.ironman.cfg_legs
 tag @s remove prd.ironman.cfg_feet
+scoreboard players set @s prd.ironman.deploy_mode 0
+scoreboard players set @s prd.ironman.arrived_mask 0
+scoreboard players set @s prd.ironman.parts_timer 0
 scoreboard players set @s prd.ironman.combat 0
 scoreboard players set @s prd.ironman.overheated 0
 scoreboard players set @s prd.ironman.wear_cd 0
@@ -48,10 +53,15 @@ scoreboard players set @s prd.ironman.ctrl_cd 0
 # If defer_return=1b (keep_inventory=true death), save synced core_item back to DB for post-respawn restore
 execute if data storage prd:ironman ctx.defer_return run return run function prd:ironman/suit/unequip_defer
 
-# Otherwise restore original armor & return/drop core now, then clean DB
+# Otherwise restore original armor & return/drop/re-dock core now, then clean DB
 tag @s add prd.ironman.this
 function prd:ironman/suit/restore_saved_armor
-execute if data storage prd:ironman ctx.core_item.id run function prd:ironman/suit/return_core_item
+tag @s remove prd.ironman.this
+
+scoreboard players set #redocked prd.ironman.state 0
+execute if score #unequip_mode prd.ironman.state matches 2 unless data storage prd:ironman ctx.force_unequip if data storage prd:ironman ctx.core_item.id store result score #redocked prd.ironman.state run function prd:ironman/dock/spawn_dock
+tag @s add prd.ironman.this
+execute if score #redocked prd.ironman.state matches 0 if data storage prd:ironman ctx.core_item.id run function prd:ironman/suit/return_core_item
 tag @s remove prd.ironman.this
 
 function prd:ironman/suit/unequip_clear_db with storage prd:ironman ctx

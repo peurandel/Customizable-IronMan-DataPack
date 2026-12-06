@@ -22,8 +22,9 @@ execute if score @s prd.ironman.combat matches 1 unless items entity @s weapon.o
 execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.max_fly_speed matches 1.. unless predicate prd:ironman/on_ground if predicate prd:ironman/sneaking run function prd:ironman/fly/start
 execute if entity @s[tag=prd.ironman.flying] run function prd:ironman/fly/tick
 
-# 6. Sequential nanoparticle armor formation (deploy_mode == 4)
+# 6. Sequential nanoparticle armor formation (deploy_mode == 4) & MK42 assembly timeout (deploy_mode == 3)
 execute if score @s prd.ironman.deploy_mode matches 4 run function prd:ironman/suit/nano_check
+execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/check_timeout
 
 # 7. Actionbar HUD (0 macros)
-function prd:ironman/suit/hud
+execute if entity @s[tag=prd.ironman.wearing] run function prd:ironman/suit/hud
