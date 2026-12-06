@@ -49,6 +49,18 @@ for (const packDir of ['datapack', 'resourcepack']) {
         issues.push({ severity: 'error', file: rel(full), msg: `Invalid JSON: ${err.message}` });
       }
     }
+    if (ext === '.mcfunction') {
+      const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (!line.trimStart().startsWith('#') && /\breturn\s+run\s+tellraw\b/.test(line)) {
+          issues.push({
+            severity: 'error',
+            file: `${rel(full)}:${idx + 1}`,
+            msg: 'Avoid `return run tellraw` (returns 1 for players, 0 for non-players); split tellraw and `return 0`.',
+          });
+        }
+      });
+    }
   });
 }
 

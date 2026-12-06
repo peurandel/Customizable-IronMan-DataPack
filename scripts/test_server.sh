@@ -91,9 +91,9 @@ printf 'function prd:ironman/_test/smoke\nforceload remove -16 -16 16 16\nstop\n
 wait "$SERVER_PID"
 SERVER_PID=""
 
-# 5. Assert zero datapack load/parse errors and smoke pass marker
-if grep -E "(Couldn't parse|Failed to load function|Failed to load datapack|Failed to reload data packs|Unknown function|Exception loading|Tried to add entity)" "$LOG"; then
-  echo "FAIL: Datapack load/parse error detected in server log." >&2
+# 5. Assert zero datapack load/parse/macro/test errors and smoke pass marker
+if grep -E "(Couldn't parse|Failed to load function|Failed to load datapack|Failed to reload data packs|Unknown function|Exception loading|Tried to add entity|Failed to instantiate macro|Missing macro argument|Malformed macro|\[TEST_[0-9]+_FAIL\])" "$LOG"; then
+  echo "FAIL: Datapack load/parse/macro/test error detected in server log." >&2
   exit 1
 fi
 

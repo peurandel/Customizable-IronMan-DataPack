@@ -6,10 +6,10 @@ scoreboard players set #steps prd.ironman.state 60
 scoreboard players set #pierce prd.ironman.state 0
 scoreboard players set #style prd.ironman.state 0
 
-execute store result score #dmg prd.ironman.state run data get storage prd:ironman ctx.skill.stats.damage
-execute store result score #steps prd.ironman.state run data get storage prd:ironman ctx.skill.stats.range 2
-execute store result score #pierce prd.ironman.state run data get storage prd:ironman ctx.skill.stats.pierce
-execute store result score #style prd.ironman.state run data get storage prd:ironman ctx.skill.stats.style
+execute if data storage prd:ironman ctx.skill.stats.damage store result score #dmg prd.ironman.state run data get storage prd:ironman ctx.skill.stats.damage
+execute if data storage prd:ironman ctx.skill.stats.range store result score #steps prd.ironman.state run data get storage prd:ironman ctx.skill.stats.range 2
+execute if data storage prd:ironman ctx.skill.stats.pierce store result score #pierce prd.ironman.state run data get storage prd:ironman ctx.skill.stats.pierce
+execute if data storage prd:ironman ctx.skill.stats.style store result score #style prd.ironman.state run data get storage prd:ironman ctx.skill.stats.style
 
 execute if score #steps prd.ironman.state matches 200.. run scoreboard players set #steps prd.ironman.state 200
 execute store result storage prd:ironman ctx.dmg int 1 run scoreboard players get #dmg prd.ironman.state

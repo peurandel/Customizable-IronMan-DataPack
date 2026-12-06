@@ -1,4 +1,8 @@
 $execute unless data block ~ ~ ~ Items[{Slot:$(slot)b}].id run return 0
+# Block nested suit cores and container/bundle items (prevents recursive NBT bloat & container duplication)
+$execute if data block ~ ~ ~ Items[{Slot:$(slot)b}].components."minecraft:custom_data".prd_ironman run return 0
+$execute if data block ~ ~ ~ Items[{Slot:$(slot)b}].components."minecraft:container" run return 0
+$execute if data block ~ ~ ~ Items[{Slot:$(slot)b}].components."minecraft:bundle_contents" run return 0
 
 # Conserve any previously installed armor piece by returning it safely to the player
 data remove storage prd:ironman ctx.item
@@ -13,7 +17,7 @@ $execute unless data storage prd:ironman ctx.st_core.armor.$(piece).nano_cost ru
 
 # Count-safe consumption from barrel slot
 scoreboard players set #cnt prd.ironman.state 1
-$execute store result score #cnt prd.ironman.state run data get block ~ ~ ~ Items[{Slot:$(slot)b}].count
+$execute if data block ~ ~ ~ Items[{Slot:$(slot)b}].count store result score #cnt prd.ironman.state run data get block ~ ~ ~ Items[{Slot:$(slot)b}].count
 scoreboard players remove #cnt prd.ironman.state 1
 $execute if score #cnt prd.ironman.state matches ..0 run data remove block ~ ~ ~ Items[{Slot:$(slot)b}]
 $execute if score #cnt prd.ironman.state matches 1.. store result block ~ ~ ~ Items[{Slot:$(slot)b}].count int 1 run scoreboard players get #cnt prd.ironman.state

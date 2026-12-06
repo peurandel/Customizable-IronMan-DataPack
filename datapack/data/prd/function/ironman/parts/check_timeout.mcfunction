@@ -7,4 +7,5 @@ execute if score @s prd.ironman.parts_timer matches 1.. run return 0
 tellraw @s {translate:"prd.ironman.msg.parts_timeout",fallback:"[IronMan] Autonomous assembly timed out — rolling back and returning core.",color:"red"}
 function prd:ironman/parts/cleanup_owner
 data remove storage prd:ironman ctx
-function prd:ironman/suit/unequip
+data modify storage prd:ironman ctx.force_unequip set value 1b
+function prd:ironman/suit/unequip_run

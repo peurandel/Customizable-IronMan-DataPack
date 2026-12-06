@@ -1,3 +1,4 @@
+tp @s ~ ~ ~ ~ ~
 data modify entity @s item set from storage prd:ironman ctx.item
 data modify entity @s item.count set value 1
 data modify entity @s teleport_duration set value 2

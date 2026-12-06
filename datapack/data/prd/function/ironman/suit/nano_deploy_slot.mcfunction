@@ -1,6 +1,6 @@
 # Event-only macro (runs only when a nano armor piece actually deploys)
 scoreboard players set #cost prd.ironman.state 100
-$execute store result score #cost prd.ironman.state run data get storage prd:ironman players.'$(pid)'.core.armor.$(piece).nano_cost
+$execute if data storage prd:ironman players.'$(pid)'.core.armor.$(piece).nano_cost store result score #cost prd.ironman.state run data get storage prd:ironman players.'$(pid)'.core.armor.$(piece).nano_cost
 execute if score #cost prd.ironman.state matches ..0 run scoreboard players set #cost prd.ironman.state 100
 
 execute if score @s prd.ironman.nano < #cost prd.ironman.state run return 0

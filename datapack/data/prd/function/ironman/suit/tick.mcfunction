@@ -18,13 +18,14 @@ execute if score @s prd.ironman.cd matches 1.. run scoreboard players remove @s 
 execute if score @s prd.ironman.ctrl_cd matches 1.. run scoreboard players remove @s prd.ironman.ctrl_cd 1
 execute if score @s prd.ironman.combat matches 1 unless items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] run function prd:ironman/suit/combat_off
 
-# 5. Realistic WASD Flight (0 macros): airborne + sneak engages; active pilots run fly/tick
-execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.max_fly_speed matches 1.. unless predicate prd:ironman/on_ground if predicate prd:ironman/sneaking run function prd:ironman/fly/start
+# 5. Realistic WASD Flight (0 macros): airborne + sneak (without S brake) engages after brief disengage cooldown
+execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_tick matches 1.. run scoreboard players remove @s prd.ironman.fly_tick 1
+execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_tick matches ..0 if score @s prd.ironman.max_fly_speed matches 1.. unless predicate prd:ironman/on_ground if predicate prd:ironman/sneaking unless predicate prd:ironman/input_backward run function prd:ironman/fly/start
 execute if entity @s[tag=prd.ironman.flying] run function prd:ironman/fly/tick
 
-# 6. Sequential nanoparticle armor formation (deploy_mode == 4) & autonomous parts assembly timeout
-execute if score @s prd.ironman.deploy_mode matches 4 run function prd:ironman/suit/nano_check
+# 6. Sequential nanoparticle armor formation (deploy_mode == 4, idle parts) & autonomous parts assembly timeout
+execute if score @s prd.ironman.deploy_mode matches 4 if score @s prd.ironman.parts_timer matches ..0 run function prd:ironman/suit/nano_check
 execute if score @s prd.ironman.parts_timer matches 1.. if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/check_timeout
 
-# 7. Actionbar HUD (0 macros)
-execute if entity @s[tag=prd.ironman.wearing] run function prd:ironman/suit/hud
+# 7. Actionbar HUD (0 macros, 5 Hz throttle — actionbar persists 60 ticks)
+execute if entity @s[tag=prd.ironman.wearing] if score #tick4 prd.ironman.state matches 0 run function prd:ironman/suit/hud

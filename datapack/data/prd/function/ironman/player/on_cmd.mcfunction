@@ -4,6 +4,7 @@
 # 30=dock board, 31=dock reclaim, 32=summon parts from dock, 33=dock held core
 scoreboard players operation #cmd prd.ironman.state = @s prd.ironman.cmd
 scoreboard players set @s prd.ironman.cmd 0
+scoreboard players enable @s prd.ironman.cmd
 
 execute if score #cmd prd.ironman.state matches 1 run function prd:ironman/suit/toggle_combat
 execute if score #cmd prd.ironman.state matches 2 run function prd:ironman/suit/unequip

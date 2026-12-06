@@ -6,11 +6,11 @@ scoreboard players set #m_spd prd.ironman.state 5
 scoreboard players set #m_home prd.ironman.state 12
 scoreboard players set #m_life prd.ironman.state 60
 
-execute store result score #m_dmg prd.ironman.state run data get storage prd:ironman ctx.skill.stats.damage
-execute store result score #m_rad prd.ironman.state run data get storage prd:ironman ctx.skill.stats.radius
-execute store result score #m_spd prd.ironman.state run data get storage prd:ironman ctx.skill.stats.speed
-execute store result score #m_home prd.ironman.state run data get storage prd:ironman ctx.skill.stats.homing_range
-execute store result score #m_life prd.ironman.state run data get storage prd:ironman ctx.skill.stats.life
+execute if data storage prd:ironman ctx.skill.stats.damage store result score #m_dmg prd.ironman.state run data get storage prd:ironman ctx.skill.stats.damage
+execute if data storage prd:ironman ctx.skill.stats.radius store result score #m_rad prd.ironman.state run data get storage prd:ironman ctx.skill.stats.radius
+execute if data storage prd:ironman ctx.skill.stats.speed store result score #m_spd prd.ironman.state run data get storage prd:ironman ctx.skill.stats.speed
+execute if data storage prd:ironman ctx.skill.stats.homing_range store result score #m_home prd.ironman.state run data get storage prd:ironman ctx.skill.stats.homing_range
+execute if data storage prd:ironman ctx.skill.stats.life store result score #m_life prd.ironman.state run data get storage prd:ironman ctx.skill.stats.life
 
 execute at @s anchored eyes positioned ^ ^ ^0.8 run summon minecraft:marker ~ ~ ~ {Tags:["prd.ironman.proj","prd.ironman.proj.missile","prd.ironman.new_proj"]}
 execute at @s anchored eyes rotated as @s run tp @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] ^ ^ ^0.8 ~ ~

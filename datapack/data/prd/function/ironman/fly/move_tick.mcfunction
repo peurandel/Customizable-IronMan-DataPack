@@ -1,9 +1,9 @@
 # Zero-macro flycore movement, A/D banking trim, inertia steering, and wall-crash detection
 tag @s add prd.ironman.pilot
 scoreboard players operation #f_owner prd.ironman.state = @s prd.ironman.pid
-execute as @e[type=minecraft:marker,tag=prd.ironman.flycore] if score @s prd.ironman.p_owner = #f_owner prd.ironman.state run tag @s add prd.ironman.flycore_this
+execute as @e[type=minecraft:marker,tag=prd.ironman.flycore,distance=..16] if score @s prd.ironman.p_owner = #f_owner prd.ironman.state run tag @s add prd.ironman.flycore_this
 
-# If flycore somehow vanished (dimension change / chunk unload), disengage cleanly
+# If flycore vanished or pilot changed dimension / teleported away, disengage cleanly
 execute unless entity @e[tag=prd.ironman.flycore_this] run tag @s remove prd.ironman.pilot
 execute unless entity @e[tag=prd.ironman.flycore_this] run return run function prd:ironman/fly/stop
 
@@ -31,6 +31,6 @@ execute as @e[tag=prd.ironman.flycore_this,limit=1] at @s run function prd:ironm
 tag @e[tag=prd.ironman.flycore_this] remove prd.ironman.flycore_this
 tag @s remove prd.ironman.pilot
 
-# High-speed wall crash -> safe disengage (fixes legacy @e[tag=prd..this] typo)
-execute if score #f_crashed prd.ironman.state matches 1 run particle minecraft:crit ~ ~1 ~ 0.3 0.3 0.3 0.1 8 force @a
+# High-speed wall crash -> safe disengage
+execute if score #f_crashed prd.ironman.state matches 1 run particle minecraft:crit ~ ~1 ~ 0.3 0.3 0.3 0.1 8 force @a[distance=..64]
 execute if score #f_crashed prd.ironman.state matches 1 if score @s prd.ironman.fly_speed matches 40.. run function prd:ironman/fly/stop

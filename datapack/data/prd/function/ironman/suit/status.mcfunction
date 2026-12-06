@@ -1,2 +1,3 @@
-execute unless entity @s[tag=prd.ironman.wearing] run return run tellraw @s {text:"[IronMan] No suit currently deployed.",color:"gray"}
+execute unless entity @s[tag=prd.ironman.wearing] run tellraw @s {text:"[IronMan] No suit currently deployed.",color:"gray"}
+execute unless entity @s[tag=prd.ironman.wearing] run return 0
 tellraw @s [{text:"[IronMan] Energy ",color:"green"},{score:{name:"@s",objective:"prd.ironman.energy"}},{text:"/"},{score:{name:"@s",objective:"prd.ironman.max_energy"}},{text:" | Heat ",color:"gold"},{score:{name:"@s",objective:"prd.ironman.heat"}},{text:"/"},{score:{name:"@s",objective:"prd.ironman.max_heat"}},{text:" | Nano ",color:"aqua"},{score:{name:"@s",objective:"prd.ironman.nano"}},{text:"/"},{score:{name:"@s",objective:"prd.ironman.max_nano"}},{text:" | Ammo ",color:"yellow"},{score:{name:"@s",objective:"prd.ironman.ammo"}},{text:"/"},{score:{name:"@s",objective:"prd.ironman.max_ammo"}}]

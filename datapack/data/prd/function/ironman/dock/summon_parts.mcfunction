@@ -1,10 +1,12 @@
 # Summon autonomous armor parts directly from nearest owned docked mannequin within 96 blocks (/trigger prd.ironman.cmd set 32)
 execute unless score @s prd.ironman.pid matches 1.. run function prd:ironman/player/ensure_pid
-execute if entity @s[tag=prd.ironman.wearing] run return run tellraw @s {text:"[IronMan] Already wearing a suit.",color:"red"}
+execute if entity @s[tag=prd.ironman.wearing] run tellraw @s {text:"[IronMan] Already wearing a suit.",color:"red"}
+execute if entity @s[tag=prd.ironman.wearing] run return 0
 
 scoreboard players operation #pid prd.ironman.state = @s prd.ironman.pid
 execute as @e[type=minecraft:mannequin,tag=prd.ironman.dock,distance=..96] if score @s prd.ironman.p_owner = #pid prd.ironman.state run tag @s add prd.ironman.dock_cand
-execute unless entity @e[tag=prd.ironman.dock_cand] run return run tellraw @s {translate:"prd.ironman.msg.dock_none_remote",fallback:"[IronMan] No owned docked suit within 96 blocks.",color:"red"}
+execute unless entity @e[tag=prd.ironman.dock_cand] run tellraw @s {translate:"prd.ironman.msg.dock_none_remote",fallback:"[IronMan] No owned docked suit within 96 blocks.",color:"red"}
+execute unless entity @e[tag=prd.ironman.dock_cand] run return 0
 
 execute as @e[tag=prd.ironman.dock_cand,sort=nearest,limit=1] run tag @s add prd.ironman.dock_target
 tag @e[tag=prd.ironman.dock_cand] remove prd.ironman.dock_cand
@@ -13,7 +15,7 @@ data remove storage prd:ironman ctx
 execute store result storage prd:ironman ctx.did int 1 run scoreboard players get @e[tag=prd.ironman.dock_target,limit=1] prd.ironman.dock_id
 function prd:ironman/dock/load_db with storage prd:ironman ctx
 data modify storage prd:ironman ctx.from_dock set value 1b
-data modify storage prd:ironman ctx.dock_parts_launch set value 1b
+execute unless data storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman{deployment_mode:"nano_deploy"} run data modify storage prd:ironman ctx.dock_parts_launch set value 1b
 
 execute store result score #ok prd.ironman.state run function prd:ironman/suit/equip_core
 execute if score #ok prd.ironman.state matches 1 store result storage prd:ironman ctx.did int 1 run scoreboard players get @e[tag=prd.ironman.dock_target,limit=1] prd.ironman.dock_id

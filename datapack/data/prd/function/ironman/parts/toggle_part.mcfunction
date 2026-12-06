@@ -2,9 +2,13 @@
 # /trigger prd.ironman.part_cmd: 1=Head, 2=Chest, 3=Legs, 4=Feet, 5=Recall All
 scoreboard players operation #pcmd prd.ironman.state = @s prd.ironman.part_cmd
 scoreboard players set @s prd.ironman.part_cmd 0
+scoreboard players enable @s prd.ironman.part_cmd
+execute unless score #pcmd prd.ironman.state matches 1..5 run return 0
 
-execute unless entity @s[tag=prd.ironman.wearing] run return run tellraw @s {translate:"prd.ironman.msg.parts_mode_req",fallback:"[IronMan] Requires an active MK42 (remote_parts_summon) suit.",color:"red"}
-execute unless score @s prd.ironman.deploy_mode matches 3 run return run tellraw @s {translate:"prd.ironman.msg.parts_mode_req",fallback:"[IronMan] Requires an active MK42 (remote_parts_summon) suit.",color:"red"}
+execute unless entity @s[tag=prd.ironman.wearing] run tellraw @s {translate:"prd.ironman.msg.parts_mode_req",fallback:"[IronMan] Requires an active MK42 (remote_parts_summon) suit.",color:"red"}
+execute unless entity @s[tag=prd.ironman.wearing] run return 0
+execute unless score @s prd.ironman.deploy_mode matches 3 run tellraw @s {translate:"prd.ironman.msg.parts_mode_req",fallback:"[IronMan] Requires an active MK42 (remote_parts_summon) suit.",color:"red"}
+execute unless score @s prd.ironman.deploy_mode matches 3 run return 0
 
 data remove storage prd:ironman ctx
 execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get @s prd.ironman.pid

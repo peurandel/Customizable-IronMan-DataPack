@@ -19,6 +19,21 @@
     "minecraft:ender_pearl",
     "minecraft:fireball",
     "minecraft:small_fireball",
-    "minecraft:experience_bottle"
+    "minecraft:experience_bottle",
+    "minecraft:mannequin",
+    "minecraft:falling_block",
+    "minecraft:tnt",
+    "minecraft:firework_rocket",
+    "minecraft:trident",
+    "minecraft:wind_charge",
+    "minecraft:breeze_wind_charge",
+    "minecraft:leash_knot",
+    "minecraft:fishing_bobber",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "minecraft:lightning_bolt",
+    "minecraft:eye_of_ender",
+    "minecraft:evoker_fangs",
+    "minecraft:ominous_item_spawner"
   ]
 }

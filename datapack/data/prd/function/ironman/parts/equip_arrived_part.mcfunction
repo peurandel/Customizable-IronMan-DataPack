@@ -1,4 +1,12 @@
 # Equip the arrived MK42 armor piece onto the pilot and update arrived_mask
+# Never overwrite manual non-suit player armor (e.g. Elytra / Turtle Shell / custom helmet)
+scoreboard players set #slot_blocked prd.ironman.state 0
+execute if score #part_slot prd.ironman.state matches 1 if items entity @s armor.head * unless items entity @s armor.head *[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #slot_blocked prd.ironman.state 1
+execute if score #part_slot prd.ironman.state matches 2 if items entity @s armor.chest * unless items entity @s armor.chest *[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #slot_blocked prd.ironman.state 1
+execute if score #part_slot prd.ironman.state matches 4 if items entity @s armor.legs * unless items entity @s armor.legs *[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #slot_blocked prd.ironman.state 1
+execute if score #part_slot prd.ironman.state matches 8 if items entity @s armor.feet * unless items entity @s armor.feet *[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #slot_blocked prd.ironman.state 1
+execute if score #slot_blocked prd.ironman.state matches 1 run return 0
+
 data remove storage prd:ironman ctx
 execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get @s prd.ironman.pid
 function prd:ironman/suit/unequip_load_db with storage prd:ironman ctx

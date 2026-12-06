@@ -15,10 +15,10 @@ execute if score @s prd.ironman.p_home matches 1.. run return 0
 
 # Home toward owner eyes when in same dimension and within 128 blocks
 execute if entity @e[tag=prd.ironman.part_owner,distance=..128] facing entity @e[tag=prd.ironman.part_owner,limit=1] eyes run tp @s ^ ^ ^0.95 ~ ~
-execute if entity @e[tag=prd.ironman.part_owner,distance=..128] run particle minecraft:flame ^ ^ ^-0.25 0.04 0.04 0.04 0.01 2
-execute if entity @e[tag=prd.ironman.part_owner,distance=..128] run particle minecraft:electric_spark ~ ~ ~ 0.08 0.08 0.08 0.01 1
+execute at @s if entity @e[tag=prd.ironman.part_owner,distance=..128] run particle minecraft:flame ^ ^ ^-0.25 0.04 0.04 0.04 0.01 2
+execute at @s if entity @e[tag=prd.ironman.part_owner,distance=..128] run particle minecraft:electric_spark ~ ~ ~ 0.08 0.08 0.08 0.01 1
 
-# Arrival check (offset -1.0 Y to account for eyes-vs-feet position)
-execute positioned ~ ~-1.0 ~ if entity @e[tag=prd.ironman.part_owner,distance=..1.8] run return run function prd:ironman/parts/arrive
+# Arrival check at post-teleport position (offset -1.0 Y to account for eyes-vs-feet position)
+execute at @s positioned ~ ~-1.0 ~ if entity @e[tag=prd.ironman.part_owner,distance=..1.8] run return run function prd:ironman/parts/arrive
 
 tag @e[tag=prd.ironman.part_owner] remove prd.ironman.part_owner

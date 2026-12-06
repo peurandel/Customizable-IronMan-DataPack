@@ -4,6 +4,7 @@ execute unless score @s prd.ironman.pid matches 1.. run function prd:ironman/pla
 execute unless data storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman{schema:2} run return 0
 
 data remove storage prd:ironman ctx.core_item.Slot
+data modify storage prd:ironman ctx.core_item.count set value 1
 data modify storage prd:ironman ctx.core set from storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman
 
 scoreboard players add #next_dock prd.ironman.state 1

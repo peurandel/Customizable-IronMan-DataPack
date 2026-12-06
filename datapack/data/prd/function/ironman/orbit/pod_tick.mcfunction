@@ -7,10 +7,10 @@ execute if score @s prd.ironman.p_spd matches 3 run particle minecraft:end_rod ~
 execute if score @s prd.ironman.p_spd matches 3 if score @s prd.ironman.p_life matches ..0 run return run function prd:ironman/orbit/strike_detonate
 execute if score @s prd.ironman.p_spd matches 3 run return 0
 
-# Descending orbital pod (p_spd == 1 or 2)
-tp @s ~ ~-1.2 ~
-particle minecraft:flame ~ ~0.4 ~ 0.18 0.2 0.18 0.02 6
-particle minecraft:campfire_cosy_smoke ~ ~0.8 ~ 0.15 0.3 0.15 0.01 3
+# Descending orbital pod (p_spd == 1 or 2; 0.8-block step cannot tunnel 1-thick floors)
+execute unless block ~ ~-0.8 ~ #prd:ironman/passable run return run function prd:ironman/orbit/pod_land
+tp @s ~ ~-0.8 ~
+execute at @s run particle minecraft:flame ~ ~0.4 ~ 0.18 0.2 0.18 0.02 6
+execute at @s run particle minecraft:campfire_cosy_smoke ~ ~0.8 ~ 0.15 0.3 0.15 0.01 3
 
-execute unless block ~ ~-0.6 ~ #prd:ironman/passable run return run function prd:ironman/orbit/pod_land
-execute if score @s prd.ironman.p_life matches ..0 run return run function prd:ironman/orbit/pod_land
+execute if score @s prd.ironman.p_life matches ..0 at @s run return run function prd:ironman/orbit/pod_land

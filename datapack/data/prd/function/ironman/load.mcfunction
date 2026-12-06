@@ -57,16 +57,24 @@ execute unless data storage prd:ironman orbit run data modify storage prd:ironma
 data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
 data remove storage prd:ironman ctx
 
-# Ensure monotonic counters and math constants exist
+# Ensure monotonic counters, tick ring counters, and math constants exist
 scoreboard players add #next_pid prd.ironman.state 0
 scoreboard players add #next_dock prd.ironman.state 0
+scoreboard players set #tick_cnt prd.ironman.state 0
+scoreboard players set #tick4 prd.ironman.state 0
 scoreboard players set #2 prd.ironman.state 2
-scoreboard players set #3 prd.ironman.state 3
-scoreboard players set #4 prd.ironman.state 4
 scoreboard players set #20 prd.ironman.state 20
 scoreboard players set #72 prd.ironman.state 72
 scoreboard players set #100 prd.ironman.state 100
 scoreboard players set #loaded prd.ironman.state 1
+
+# Enable non-OP /trigger commands for online players immediately on reload
+scoreboard players enable @a prd.ironman.cmd
+scoreboard players enable @a prd.ironman.st_mode
+scoreboard players enable @a prd.ironman.st_off
+scoreboard players enable @a prd.ironman.st_skill
+scoreboard players enable @a prd.ironman.part_cmd
+scoreboard players enable @a prd.ironman.orbit_cmd
 
 # Extensibility hook: built-in pack and external addons register skills/techs here
 function #prd:ironman/register

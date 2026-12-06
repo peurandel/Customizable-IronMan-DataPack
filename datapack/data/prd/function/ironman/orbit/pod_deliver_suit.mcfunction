@@ -3,10 +3,11 @@ data remove storage prd:ironman ctx
 execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get #pid prd.ironman.state
 function prd:ironman/orbit/load_core with storage prd:ironman ctx
 function prd:ironman/orbit/clear_core with storage prd:ironman ctx
+execute unless data storage prd:ironman ctx.core_item.id run data remove storage prd:ironman ctx
 execute unless data storage prd:ironman ctx.core_item.id run return 0
 
 # Tag owner if present within 8 blocks
-execute as @e[distance=..8] if score @s prd.ironman.pid = #pid prd.ironman.state run tag @s add prd.ironman.pod_owner
+execute as @e[distance=..8,scores={prd.ironman.pid=1..}] if score @s prd.ironman.pid = #pid prd.ironman.state run tag @s add prd.ironman.pod_owner
 
 scoreboard players set #eq_ok prd.ironman.state 0
 execute as @e[tag=prd.ironman.pod_owner,tag=!prd.ironman.wearing,limit=1] at @s store result score #eq_ok prd.ironman.state run function prd:ironman/suit/equip_core
