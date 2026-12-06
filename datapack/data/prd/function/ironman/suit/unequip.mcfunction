@@ -1,0 +1,51 @@
+# Unified Unequip Contract. Returns 1 on success, 0 on rejection.
+# Callers may pre-set storage prd:ironman ctx.{force_unequip:1b, death_drop:1b, defer_return:1b}.
+execute unless entity @s[tag=prd.ironman.wearing] run return run tellraw @s {text:"[IronMan] Not wearing a suit.",color:"gray"}
+
+# Enforce ARMORY_GANTRY (1) proximity unless force_unequip=1b (death)
+execute unless data storage prd:ironman ctx.force_unequip if score @s prd.ironman.deploy_mode matches 1 unless entity @e[type=minecraft:marker,tag=prd.ironman.gantry,distance=..6] run return run tellraw @s {text:"[IronMan] ARMORY_GANTRY suits can only be unequipped at a Suit Station/Gantry.",color:"red"}
+
+# Refund remaining durability ONLY for verified prd_ironman_armor:1b pieces when uses_nano == 1, then remove suit armor
+function prd:ironman/suit/refund_nano_slot {slot:"head"}
+function prd:ironman/suit/refund_nano_slot {slot:"chest"}
+function prd:ironman/suit/refund_nano_slot {slot:"legs"}
+function prd:ironman/suit/refund_nano_slot {slot:"feet"}
+
+# Clamp refunded nano to max_nano (prevents nano overflow exploit)
+execute if score @s prd.ironman.uses_nano matches 1 if score @s prd.ironman.nano > @s prd.ironman.max_nano run scoreboard players operation @s prd.ironman.nano = @s prd.ironman.max_nano
+
+# Load player cold DB into ctx
+execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get @s prd.ironman.pid
+function prd:ironman/suit/unequip_load_db with storage prd:ironman ctx
+
+# Sync updated 4-axis resource values back into the core_item before returning it
+execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.energy.current int 1 run scoreboard players get @s prd.ironman.energy
+execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.heat.current int 1 run scoreboard players get @s prd.ironman.heat
+execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.nano.current int 1 run scoreboard players get @s prd.ironman.nano
+execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.ammo.current int 1 run scoreboard players get @s prd.ironman.ammo
+
+# Clear wearing/mode state immediately
+tag @s remove prd.ironman.wearing
+tag @s remove prd.ironman.cfg_head
+tag @s remove prd.ironman.cfg_chest
+tag @s remove prd.ironman.cfg_legs
+tag @s remove prd.ironman.cfg_feet
+scoreboard players set @s prd.ironman.combat 0
+scoreboard players set @s prd.ironman.overheated 0
+scoreboard players set @s prd.ironman.wear_cd 0
+
+# If defer_return=1b (keep_inventory=true death), save synced core_item back to DB for post-respawn restore
+execute if data storage prd:ironman ctx.defer_return run return run function prd:ironman/suit/unequip_defer
+
+# Otherwise restore original armor & return/drop core now, then clean DB
+tag @s add prd.ironman.this
+function prd:ironman/suit/restore_saved_armor
+execute if data storage prd:ironman ctx.core_item.id run function prd:ironman/suit/return_core_item
+tag @s remove prd.ironman.this
+
+function prd:ironman/suit/unequip_clear_db with storage prd:ironman ctx
+data remove storage prd:ironman ctx
+
+playsound minecraft:block.beacon.deactivate player @s ~ ~ ~ 0.6 1.2
+title @s actionbar {text:"Suit Offline",color:"red"}
+return 1

@@ -1,6 +1,39 @@
+# System & identity objectives
 scoreboard objectives add prd.ironman.state dummy
+scoreboard objectives add prd.ironman.pid dummy
+scoreboard objectives add prd.ironman.cmd trigger
+scoreboard objectives add prd.ironman.deaths deathCount
+scoreboard objectives add prd.ironman.use_cd dummy
 
-data modify storage prd:ironman registry set value {skills:{},techs:{}}
+# Deployment & suit mode state
+scoreboard objectives add prd.ironman.deploy_mode dummy
+scoreboard objectives add prd.ironman.uses_nano dummy
+scoreboard objectives add prd.ironman.combat dummy
+scoreboard objectives add prd.ironman.offslot dummy
+scoreboard objectives add prd.ironman.tech_mask dummy
+scoreboard objectives add prd.ironman.wear_cd dummy
+
+# 4-axis hot-path resource scoreboards (0 macros/tick)
+scoreboard objectives add prd.ironman.energy dummy
+scoreboard objectives add prd.ironman.max_energy dummy
+scoreboard objectives add prd.ironman.regen_e dummy
+scoreboard objectives add prd.ironman.heat dummy
+scoreboard objectives add prd.ironman.max_heat dummy
+scoreboard objectives add prd.ironman.cooling dummy
+scoreboard objectives add prd.ironman.overheated dummy
+scoreboard objectives add prd.ironman.nano dummy
+scoreboard objectives add prd.ironman.max_nano dummy
+scoreboard objectives add prd.ironman.regen_n dummy
+scoreboard objectives add prd.ironman.ammo dummy
+scoreboard objectives add prd.ironman.max_ammo dummy
+
+# Initialize persistent storage root only if absent so /reload preserves player data
+execute unless data storage prd:ironman players run data modify storage prd:ironman players set value {}
+data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
+data remove storage prd:ironman ctx
+
+# Ensure monotonic pid counter exists
+scoreboard players add #next_pid prd.ironman.state 0
 scoreboard players set #loaded prd.ironman.state 1
 
 # Extensibility hook: built-in pack and external addons register skills/techs here

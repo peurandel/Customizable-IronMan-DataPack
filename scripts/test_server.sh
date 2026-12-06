@@ -81,12 +81,14 @@ until [[ -f "$LOG" ]] && grep -q 'Done (' "$LOG"; do
   sleep 0.5
 done
 
-printf 'datapack list\nfunction prd:ironman/_test/smoke\nstop\n' >&3
+printf 'datapack list\nforceload add -16 -16 16 16\n' >&3
+sleep 1
+printf 'function prd:ironman/_test/smoke\nforceload remove -16 -16 16 16\nstop\n' >&3
 wait "$SERVER_PID"
 SERVER_PID=""
 
 # 5. Assert zero datapack load/parse errors and smoke pass marker
-if grep -E "(Couldn't parse|Failed to load function|Failed to load datapack|Failed to reload data packs|Unknown function|Exception loading)" "$LOG"; then
+if grep -E "(Couldn't parse|Failed to load function|Failed to load datapack|Failed to reload data packs|Unknown function|Exception loading|Tried to add entity)" "$LOG"; then
   echo "FAIL: Datapack load/parse error detected in server log." >&2
   exit 1
 fi

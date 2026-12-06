@@ -1,0 +1,20 @@
+# 0-macro hot-path tick for active suit wearers
+# 1. Energy regeneration (clamped to max_energy)
+execute if score @s prd.ironman.regen_e matches 1.. if score @s prd.ironman.energy < @s prd.ironman.max_energy run scoreboard players operation @s prd.ironman.energy += @s prd.ironman.regen_e
+execute if score @s prd.ironman.energy > @s prd.ironman.max_energy run scoreboard players operation @s prd.ironman.energy = @s prd.ironman.max_energy
+
+# 2. Heat passive cooling & overheat state machine
+execute if score @s prd.ironman.heat matches 1.. if score @s prd.ironman.cooling matches 1.. run scoreboard players operation @s prd.ironman.heat -= @s prd.ironman.cooling
+execute if score @s prd.ironman.heat matches ..0 run scoreboard players set @s prd.ironman.heat 0
+execute if score @s prd.ironman.heat >= @s prd.ironman.max_heat run scoreboard players set @s prd.ironman.overheated 1
+execute if score @s prd.ironman.overheated matches 1 if score @s prd.ironman.heat matches ..0 run scoreboard players set @s prd.ironman.overheated 0
+
+# 3. Nanoparticle regeneration (only for nano-capable cores, clamped to max_nano)
+execute if score @s prd.ironman.uses_nano matches 1 if score @s prd.ironman.regen_n matches 1.. if score @s prd.ironman.nano < @s prd.ironman.max_nano run scoreboard players operation @s prd.ironman.nano += @s prd.ironman.regen_n
+execute if score @s prd.ironman.uses_nano matches 1 if score @s prd.ironman.nano > @s prd.ironman.max_nano run scoreboard players operation @s prd.ironman.nano = @s prd.ironman.max_nano
+
+# 4. Sequential nanoparticle armor formation (deploy_mode == 4)
+execute if score @s prd.ironman.deploy_mode matches 4 run function prd:ironman/suit/nano_check
+
+# 5. Actionbar HUD (0 macros)
+function prd:ironman/suit/hud

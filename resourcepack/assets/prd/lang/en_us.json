@@ -1,3 +1,9 @@
 {
-  "pack.prd.ironman.name": "Customizable IronMan"
+  "pack.prd.ironman.name": "Customizable IronMan",
+  "dialog.prd.ironman.quick.title": "IronMan Suit Control",
+  "dialog.prd.ironman.quick.external": "IronMan Suit",
+  "dialog.prd.ironman.quick.body": "Quick controls for your equipped IronMan suit.",
+  "dialog.prd.ironman.quick.combat": "Toggle Combat Mode",
+  "dialog.prd.ironman.quick.unequip": "Unequip Suit",
+  "dialog.prd.ironman.quick.status": "Suit Diagnostics"
 }

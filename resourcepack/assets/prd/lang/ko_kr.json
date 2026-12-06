@@ -1,3 +1,9 @@
 {
-  "pack.prd.ironman.name": "커스텀 아이언맨"
+  "pack.prd.ironman.name": "커스텀 아이언맨",
+  "dialog.prd.ironman.quick.title": "아이언맨 슈트 제어",
+  "dialog.prd.ironman.quick.external": "아이언맨 슈트",
+  "dialog.prd.ironman.quick.body": "장착 중인 아이언맨 슈트의 빠른 제어 메뉴입니다.",
+  "dialog.prd.ironman.quick.combat": "전투 모드 전환",
+  "dialog.prd.ironman.quick.unequip": "슈트 해제",
+  "dialog.prd.ironman.quick.status": "슈트 상태 진단"
 }
