@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "has_ctrl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:entity_scores",
+            "entity": "this",
+            "scores": {
+              "prd.ironman.combat": {
+                "min": 1
+              }
+            }
+          }
+        },
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": {
+                "prd_ironman_ctrl": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "prd:ironman/player/anti_smuggle_ctrl"
+  }
+}

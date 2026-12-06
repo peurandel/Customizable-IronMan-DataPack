@@ -16,4 +16,4 @@ execute store result storage prd:ironman ctx.dmg int 1 run scoreboard players ge
 
 playsound minecraft:entity.blaze.shoot player @a[distance=..24] ~ ~ ~ 0.6 1.6
 execute anchored eyes positioned ^ ^ ^0.6 run function prd:ironman/behavior/raycast_step
-tag @e[tag=prd.ironman.beam_hit] remove prd.ironman.beam_hit
+execute if score #pierce prd.ironman.state matches 1.. run tag @e[tag=prd.ironman.beam_hit,distance=..112] remove prd.ironman.beam_hit

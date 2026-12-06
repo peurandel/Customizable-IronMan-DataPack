@@ -8,11 +8,11 @@ execute unless score @s prd.ironman.energy matches 40.. run return 0
 
 scoreboard players remove @s prd.ironman.energy 40
 scoreboard players set @s prd.ironman.orbit_cd 100
-scoreboard players operation #pid prd.ironman.state = @s prd.ironman.pid
 scoreboard players set #scan_cnt prd.ironman.state 0
 
-execute as @e[type=!#prd:ironman/non_targetable,tag=!prd.ironman.spectator,distance=..48] unless score @s prd.ironman.pid = #pid prd.ironman.state run effect give @s minecraft:glowing 8 0 true
-execute as @e[type=!#prd:ironman/non_targetable,tag=!prd.ironman.spectator,distance=..48] unless score @s prd.ironman.pid = #pid prd.ironman.state run scoreboard players add #scan_cnt prd.ironman.state 1
+tag @s add prd.ironman.scan_self
+execute store result score #scan_cnt prd.ironman.state run effect give @e[type=!#prd:ironman/non_targetable,tag=!prd.ironman.spectator,tag=!prd.ironman.scan_self,distance=..48] minecraft:glowing 8 0 true
+tag @s remove prd.ironman.scan_self
 
 playsound minecraft:block.amethyst_block.chime player @s ~ ~ ~ 0.9 1.6
 tellraw @s [{translate:"prd.ironman.msg.orbit_scan",fallback:"[Veronica] Satellite scan contacts: ",color:"aqua"},{score:{name:"#scan_cnt",objective:"prd.ironman.state"},color:"gold"}]

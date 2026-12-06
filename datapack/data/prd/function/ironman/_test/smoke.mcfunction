@@ -627,6 +627,177 @@ execute unless score #t35 prd.ironman.state matches 1 run say [TEST_35_FAIL]
 setblock 0 14 0 minecraft:air
 setblock 0 9 0 minecraft:air
 
+# === Test 36: Nano deploy skips occupied non-suit chest slot and still deploys later helmet ===
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set value {id:"minecraft:nether_star",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_nano_skip",name:"NANO-SKIP",deployment_mode:"nano_deploy",uses_nanoparticles:1b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:600,max:600,regen:0},ammo:{current:0,max:0}},techs:[],armor:{chestplate:{nano_cost:300,item:{id:"minecraft:leather_chestplate",count:1}},helmet:{nano_cost:200,item:{id:"minecraft:leather_helmet",count:1}}}}}}}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.chest with minecraft:elytra 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+scoreboard players set #t36 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if items entity @s armor.chest minecraft:elytra if items entity @s armor.head minecraft:leather_helmet[minecraft:custom_data~{prd_ironman_armor:1b}] if score @s prd.ironman.nano matches 400 run scoreboard players set #t36 prd.ironman.state 1
+execute if score #t36 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t36 prd.ironman.state matches 1 run say [TEST_36_PASS]
+execute unless score #t36 prd.ironman.state matches 1 run say [TEST_36_FAIL]
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.chest with minecraft:air
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+
+# === Test 37: Flight torso clearance at fractional Y=10.6 catches 1-block barrier at Y=11 ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10.6 0 0 0
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set value {id:"minecraft:heart_of_the_sea",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_fly_mid",name:"FLY-MID",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[{id:"prd:ironman/tech/flight",max_speed:200}],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:iron_chestplate",count:1}},boots:{nano_cost:0,item:{id:"minecraft:iron_boots",count:1}}}}}}}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+setblock 0 10 1 minecraft:air
+setblock 0 11 1 minecraft:stone
+setblock 0 12 1 minecraft:air
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/start
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.fly_speed 120
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/fly/move_tick
+setblock 0 11 1 minecraft:air
+scoreboard players set #t37 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=!prd.ironman.flying] unless entity @e[type=minecraft:marker,tag=prd.ironman.flycore] run scoreboard players set #t37 prd.ironman.state 1
+execute if score #t37 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t37 prd.ironman.state matches 1 run say [TEST_37_PASS]
+execute unless score #t37 prd.ironman.state matches 1 run say [TEST_37_FAIL]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+
+# === Test 38: dock/board & dock/reclaim filter by owner even when another pilot's dock is closer ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 3 0 0
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:diamond[minecraft:custom_data={prd_ironman:{schema:2,suit_id:"prd:test_own_dock",name:"OWN-DOCK",deployment_mode:"armor_stand_dock",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:golden_chestplate",count:1}}}}}] 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/dock/dock_from_hand
+summon minecraft:armor_stand 0 10 0 {NoGravity:1b,Rotation:[0.0f,0.0f],Tags:["prd.ironman._test_other"]}
+item replace entity @e[tag=prd.ironman._test_other,limit=1] weapon.offhand with minecraft:iron_ingot[minecraft:custom_data={prd_ironman:{schema:2,suit_id:"prd:test_other_dock",name:"OTHER-DOCK",deployment_mode:"armor_stand_dock",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:iron_chestplate",count:1}}}}}] 1
+execute as @e[tag=prd.ironman._test_other,limit=1] at @s run function prd:ironman/dock/dock_from_hand
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0.5 0 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #b38 prd.ironman.state run function prd:ironman/dock/board
+scoreboard players set #t38_mid prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #b38 prd.ironman.state matches 1 if items entity @s armor.chest minecraft:golden_chestplate[minecraft:custom_data~{prd_ironman_armor:1b}] if entity @e[type=minecraft:mannequin,tag=prd.ironman.dock] run scoreboard players set #t38_mid prd.ironman.state 1
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 3 0 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0.5 0 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #r38 prd.ironman.state run function prd:ironman/dock/reclaim
+scoreboard players set #t38 prd.ironman.state 0
+execute if score #t38_mid prd.ironman.state matches 1 if score #r38 prd.ironman.state matches 1 if entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:diamond"}}] if entity @e[type=minecraft:mannequin,tag=prd.ironman.dock] run scoreboard players set #t38 prd.ironman.state 1
+execute if score #t38 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t38 prd.ironman.state matches 1 run say [TEST_38_PASS]
+execute unless score #t38 prd.ironman.state matches 1 run say [TEST_38_FAIL]
+kill @e[tag=prd.ironman._test_other]
+kill @e[tag=prd.ironman.dock]
+kill @e[type=minecraft:item]
+
+# === Test 39: Stale orbital suit pod with old upload sequence cannot steal newly uploaded core ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0 0 0
+setblock 0 9 0 minecraft:stone
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:heart_of_the_sea[minecraft:custom_data={prd_ironman:{schema:2,suit_id:"prd:test_seq_a",name:"SEQ-A",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:100,max:100,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],armor:{}}}] 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/orbit/upload_core
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.orbit_cd 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/orbit/drop_suit
+scoreboard players operation #stale_seq prd.ironman.state = @e[type=minecraft:marker,tag=prd.ironman.pod,limit=1] prd.ironman.p_home
+scoreboard players set #n prd.ironman.state 35
+function prd:ironman/_test/tick_parts_n
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:emerald[minecraft:custom_data={prd_ironman:{schema:2,suit_id:"prd:test_seq_b",name:"SEQ-B",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:200,max:200,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:diamond_chestplate",count:1}}}}}] 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/orbit/upload_core
+summon minecraft:marker 0 10 0 {Tags:["prd.ironman.pod","prd.ironman._test_stale_pod"]}
+scoreboard players operation @e[tag=prd.ironman._test_stale_pod,limit=1] prd.ironman.p_owner = @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.pid
+scoreboard players operation @e[tag=prd.ironman._test_stale_pod,limit=1] prd.ironman.p_home = #stale_seq prd.ironman.state
+scoreboard players set @e[tag=prd.ironman._test_stale_pod,limit=1] prd.ironman.p_spd 1
+scoreboard players set @e[tag=prd.ironman._test_stale_pod,limit=1] prd.ironman.p_life 1
+execute as @e[tag=prd.ironman._test_stale_pod,limit=1] at @s run function prd:ironman/orbit/pod_tick
+scoreboard players set #t39_mid prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=!prd.ironman.wearing] unless entity @e[type=minecraft:item,nbt={Item:{id:"minecraft:emerald"}}] unless entity @e[tag=prd.ironman._test_stale_pod] run scoreboard players set #t39_mid prd.ironman.state 1
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.orbit_cd 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #dr39 prd.ironman.state run function prd:ironman/orbit/drop_suit
+scoreboard players set #n prd.ironman.state 35
+function prd:ironman/_test/tick_parts_n
+scoreboard players set #t39 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #t39_mid prd.ironman.state matches 1 if score #dr39 prd.ironman.state matches 1 if entity @s[tag=prd.ironman.wearing] if items entity @s armor.chest minecraft:diamond_chestplate[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #t39 prd.ironman.state 1
+execute if score #t39 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t39 prd.ironman.state matches 1 run say [TEST_39_PASS]
+execute unless score #t39 prd.ironman.state matches 1 run say [TEST_39_FAIL]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+setblock 0 9 0 minecraft:air
+kill @e[type=minecraft:item]
+
+# === Test 40: Off-axis homing missile adopts new heading on Step 1 instead of crashing along stale vector ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0.0 10.0 0.0 0 0
+setblock 0 11 1 minecraft:stone
+summon minecraft:husk -4 10 0 {NoAI:1b,NoGravity:1b,Tags:["prd.ironman._test_target"]}
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.skill set value {id:"prd:test_turn",name:"TurnMissile",behavior:"prd:ironman/behavior/homing_missile",cooldown:0,cost:{},stats:{damage:12,radius:2,speed:5,homing_range:12,life:20}}
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.overheated 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/evaluate_and_cast
+data remove storage prd:ironman ctx
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+scoreboard players set #hp prd.ironman.state 20
+execute store result score #hp prd.ironman.state run data get entity @e[tag=prd.ironman._test_target,limit=1] Health
+scoreboard players set #t40 prd.ironman.state 0
+execute if entity @e[tag=prd.ironman._test_target] if score #hp prd.ironman.state matches 1..12 unless entity @e[type=minecraft:marker,tag=prd.ironman.proj.missile] run scoreboard players set #t40 prd.ironman.state 1
+execute if score #t40 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t40 prd.ironman.state matches 1 run say [TEST_40_PASS]
+execute unless score #t40 prd.ironman.state matches 1 run say [TEST_40_FAIL]
+setblock 0 11 1 minecraft:air
+kill @e[tag=prd.ironman._test_target]
+kill @e[tag=prd.ironman.proj]
+
+# === Test 41: Station container/bundle guard, stack-safe consume, and non_targetable boat/minecart exclusion ===
+tp @e[tag=prd.ironman._test_dummy,limit=1] 0 10 0 0 0
+data modify block 2 10 0 Items set value [{Slot:0b,id:"minecraft:iron_ingot",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:st_cnt",name:"ST-CNT",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],slots:[[],[],[],[],[],[],[],[]],armor:{}}}}},{Slot:1b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":[{slot:0,item:{id:"minecraft:diamond",count:1}}]}},{Slot:2b,id:"minecraft:bundle",count:1,components:{"minecraft:bundle_contents":[{id:"minecraft:gold_ingot",count:1}]}},{Slot:3b,id:"minecraft:carved_pumpkin",count:2}]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/station/apply_armor
+scoreboard players set #t41_st prd.ironman.state 0
+execute if data block 2 10 0 Items[{Slot:1b}].components."minecraft:container" if data block 2 10 0 Items[{Slot:2b}].components."minecraft:bundle_contents" if data block 2 10 0 Items[{Slot:3b,id:"minecraft:carved_pumpkin",count:1}] if data block 2 10 0 Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman.armor.leggings.item{id:"minecraft:carved_pumpkin"} run scoreboard players set #t41_st prd.ironman.state 1
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set from block 2 10 0 Items[{Slot:0b}]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+summon minecraft:oak_boat 0 10 4 {Tags:["prd.ironman._test_target"]}
+summon minecraft:minecart 0 10 5 {Tags:["prd.ironman._test_target"]}
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.orbit_cd 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/orbit/scan
+scoreboard players set #t41 prd.ironman.state 0
+execute if score #t41_st prd.ironman.state matches 1 if score #scan_cnt prd.ironman.state matches 0 run scoreboard players set #t41 prd.ironman.state 1
+execute if score #t41 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t41 prd.ironman.state matches 1 run say [TEST_41_PASS]
+execute unless score #t41 prd.ironman.state matches 1 run say [TEST_41_FAIL]
+kill @e[tag=prd.ironman._test_target]
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+
+# === Test 42: F-key combat offhand swap restores mainhand weapon & backed-up offhand totem with 0 ground drops ===
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.mainhand with minecraft:diamond_sword 1
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:totem_of_undying 1
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set value {id:"minecraft:heart_of_the_sea",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_fswap",name:"FSWAP",deployment_mode:"direct_chest",uses_nanoparticles:0b,offslot:8,resources:{energy:{current:500,max:500,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:0,max:0,regen:0},ammo:{current:0,max:0}},techs:[],slots:[[{id:"prd:fswap_r",name:"Repulsor",behavior:"prd:ironman/behavior/raycast_beam",cooldown:8,cost:{energy:10,heat:5},stats:{damage:6,range:20,pierce:0,style:0}}]],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:iron_chestplate",count:1}}}}}}}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/combat_on
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/hud
+scoreboard players set #t42_mid prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score @s prd.ironman.combat matches 1 if items entity @s weapon.mainhand minecraft:diamond_sword if items entity @s weapon.offhand minecraft:stick[minecraft:custom_data~{prd_ironman_ctrl:1b}] run scoreboard players set #t42_mid prd.ironman.state 1
+# Simulate vanilla F-key mainhand <-> offhand swap
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.head from entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.mainhand
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.mainhand from entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand from entity @e[tag=prd.ironman._test_dummy,limit=1] armor.head
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.head with minecraft:air
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
+scoreboard players set #t42 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #t42_mid prd.ironman.state matches 1 if score @s prd.ironman.combat matches 0 if items entity @s weapon.mainhand minecraft:diamond_sword if items entity @s weapon.offhand minecraft:totem_of_undying unless entity @e[type=minecraft:item] run scoreboard players set #t42 prd.ironman.state 1
+execute if score #t42 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t42 prd.ironman.state matches 1 run say [TEST_42_PASS]
+execute unless score #t42 prd.ironman.state matches 1 run say [TEST_42_FAIL]
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.mainhand with minecraft:air
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:air
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[type=minecraft:item]
+
 # Cleanup test artifacts
 data remove storage prd:ironman ctx
 setblock 2 10 0 minecraft:air
@@ -643,4 +814,4 @@ kill @e[tag=prd.ironman.dock]
 kill @e[tag=prd.ironman.pod]
 kill @e[type=minecraft:item]
 
-execute if score #pass prd.ironman.state matches 35 run say [PRD_SMOKE_PASS]
+execute if score #pass prd.ironman.state matches 42 run say [PRD_SMOKE_PASS]

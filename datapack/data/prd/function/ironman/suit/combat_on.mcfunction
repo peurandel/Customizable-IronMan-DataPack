@@ -1,7 +1,7 @@
 # Safely back up existing offhand item (totem/shield/etc.) before equipping combat controller
 data remove storage prd:ironman ctx
 execute store result storage prd:ironman ctx.pid int 1 run scoreboard players get @s prd.ironman.pid
-execute unless items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] if data entity @s equipment.offhand.id run data modify storage prd:ironman ctx.saved_offhand set from entity @s equipment.offhand
+execute if items entity @s weapon.offhand * unless items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] run data modify storage prd:ironman ctx.saved_offhand set from entity @s equipment.offhand
 function prd:ironman/suit/combat_save_offhand with storage prd:ironman ctx
 data remove storage prd:ironman ctx
 

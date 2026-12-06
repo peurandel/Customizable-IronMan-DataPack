@@ -12,14 +12,8 @@ execute if data storage prd:ironman ctx.skill.stats.speed store result score #m_
 execute if data storage prd:ironman ctx.skill.stats.homing_range store result score #m_home prd.ironman.state run data get storage prd:ironman ctx.skill.stats.homing_range
 execute if data storage prd:ironman ctx.skill.stats.life store result score #m_life prd.ironman.state run data get storage prd:ironman ctx.skill.stats.life
 
-execute at @s anchored eyes positioned ^ ^ ^0.8 run summon minecraft:marker ~ ~ ~ {Tags:["prd.ironman.proj","prd.ironman.proj.missile","prd.ironman.new_proj"]}
-execute at @s anchored eyes rotated as @s run tp @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] ^ ^ ^0.8 ~ ~
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_owner = @s prd.ironman.pid
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_dmg = #m_dmg prd.ironman.state
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_rad = #m_rad prd.ironman.state
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_spd = #m_spd prd.ironman.state
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_home = #m_home prd.ironman.state
-scoreboard players operation @e[type=minecraft:marker,tag=prd.ironman.new_proj,limit=1] prd.ironman.p_life = #m_life prd.ironman.state
-tag @e[type=minecraft:marker,tag=prd.ironman.new_proj] remove prd.ironman.new_proj
+scoreboard players operation #m_owner prd.ironman.state = @s prd.ironman.pid
+execute at @s anchored eyes positioned ^ ^ ^0.8 rotated as @s summon minecraft:marker run function prd:ironman/behavior/init_missile
+schedule function prd:ironman/loop/missiles 1t replace
 
 playsound minecraft:entity.firework_rocket.launch player @a[distance=..24] ~ ~ ~ 0.8 1.2

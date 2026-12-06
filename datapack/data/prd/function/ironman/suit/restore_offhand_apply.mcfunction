@@ -1,3 +1,3 @@
-data modify entity @s item set from storage prd:ironman ctx.item
-item replace entity @e[tag=prd.ironman.this,limit=1] weapon.offhand from entity @s container.0
-kill @s
+$item replace entity @s weapon.offhand with $(id) 1
+$item modify entity @s weapon.offhand {type:"minecraft:set_components",components:$(components)}
+$item modify entity @s weapon.offhand {type:"minecraft:set_count",count:$(count)}

@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:sequence",
+  "functions": [
+    {
+      "type": "minecraft:set_custom_data",
+      "tag": "{prd_ironman_armor:1b}"
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:enchantments": [
+            {
+              "enchantments": "minecraft:vanishing_curse"
+            }
+          ]
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:set_enchantments",
+        "enchantments": {
+          "minecraft:vanishing_curse": 1
+        },
+        "add": true
+      }
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:enchantments": [
+            {
+              "enchantments": "minecraft:binding_curse"
+            }
+          ]
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:set_enchantments",
+        "enchantments": {
+          "minecraft:binding_curse": 1
+        },
+        "add": true
+      }
+    }
+  ]
+}

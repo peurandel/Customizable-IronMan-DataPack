@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "has_suit_armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "entity_tags": {
+              "none_of": [
+                "prd.ironman.wearing"
+              ]
+            }
+          }
+        },
+        "items": [
+          {
+            "predicates": {
+              "minecraft:custom_data": {
+                "prd_ironman_armor": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "prd:ironman/player/anti_smuggle_armor"
+  }
+}

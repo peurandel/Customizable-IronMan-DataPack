@@ -1,3 +1,4 @@
+scoreboard players set #resup_ok prd.ironman.state 1
 scoreboard players operation @s prd.ironman.ammo = @s prd.ironman.max_ammo
 
 scoreboard players operation #add_e prd.ironman.state = @s prd.ironman.max_energy

@@ -8,6 +8,7 @@ scoreboard objectives add prd.ironman.st_skill trigger
 scoreboard objectives add prd.ironman.part_cmd trigger
 scoreboard objectives add prd.ironman.orbit_cmd trigger
 scoreboard objectives add prd.ironman.deaths deathCount
+scoreboard objectives add prd.ironman.hp health
 scoreboard objectives add prd.ironman.use_cd dummy
 scoreboard objectives add prd.ironman.orbit_cd dummy
 
@@ -20,7 +21,6 @@ scoreboard objectives add prd.ironman.dock_id dummy
 scoreboard objectives add prd.ironman.combat dummy
 scoreboard objectives add prd.ironman.slot dummy
 scoreboard objectives add prd.ironman.offslot dummy
-scoreboard objectives add prd.ironman.tech_mask dummy
 scoreboard objectives add prd.ironman.wear_cd dummy
 scoreboard objectives add prd.ironman.cd dummy
 scoreboard objectives add prd.ironman.ctrl_cd dummy
@@ -54,12 +54,14 @@ scoreboard objectives add prd.ironman.max_ammo dummy
 execute unless data storage prd:ironman players run data modify storage prd:ironman players set value {}
 execute unless data storage prd:ironman docks run data modify storage prd:ironman docks set value {}
 execute unless data storage prd:ironman orbit run data modify storage prd:ironman orbit set value {}
+execute unless data storage prd:ironman orbit_seq run data modify storage prd:ironman orbit_seq set value {}
 data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
 data remove storage prd:ironman ctx
 
 # Ensure monotonic counters, tick ring counters, and math constants exist
 scoreboard players add #next_pid prd.ironman.state 0
 scoreboard players add #next_dock prd.ironman.state 0
+scoreboard players add #next_orbit prd.ironman.state 0
 scoreboard players set #tick_cnt prd.ironman.state 0
 scoreboard players set #tick4 prd.ironman.state 0
 scoreboard players set #2 prd.ironman.state 2
@@ -75,6 +77,18 @@ scoreboard players enable @a prd.ironman.st_off
 scoreboard players enable @a prd.ironman.st_skill
 scoreboard players enable @a prd.ironman.part_cmd
 scoreboard players enable @a prd.ironman.orbit_cmd
+
+# Ensure all online players have a persistent player ID on reload
+execute as @a unless score @s prd.ironman.pid matches 1.. run function prd:ironman/player/ensure_pid
+
+# Start slow maintenance loop and kick self-halting active entity loops
+scoreboard players set #loop_missiles prd.ironman.state 0
+scoreboard players set #loop_parts prd.ironman.state 0
+scoreboard players set #loop_pods prd.ironman.state 0
+schedule function prd:ironman/loop/slow 100t replace
+schedule function prd:ironman/loop/missiles 1t replace
+schedule function prd:ironman/loop/parts 1t replace
+schedule function prd:ironman/loop/pods 1t replace
 
 # Extensibility hook: built-in pack and external addons register skills/techs here
 function #prd:ironman/register

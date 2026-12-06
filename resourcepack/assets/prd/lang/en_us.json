@@ -1,5 +1,4 @@
 {
-  "pack.prd.ironman.name": "Customizable IronMan",
   "dialog.prd.ironman.quick.title": "IronMan Suit Control",
   "dialog.prd.ironman.quick.external": "IronMan Suit",
   "dialog.prd.ironman.quick.body": "Quick controls for your equipped IronMan suit and nearby Suit Station.",
@@ -63,5 +62,7 @@
   "prd.ironman.msg.orbit_resupply_inbound": "[Veronica] Orbital resupply pod inbound!",
   "prd.ironman.msg.orbit_resupply_done": "[Veronica] Orbital resupply delivered (Ammo full, +50%% Energy/Nano, Heat purged)!",
   "prd.ironman.msg.orbit_strike_locked": "[Veronica] Orbital Ion Strike target locked!",
-  "prd.ironman.msg.orbit_scan": "[Veronica] Satellite scan contacts: "
+  "prd.ironman.msg.orbit_scan": "[Veronica] Satellite scan contacts: ",
+  "death.attack.prd.ironman.energy": "%1$s was vaporized by an energy weapon",
+  "death.attack.prd.ironman.energy.player": "%1$s was vaporized by %2$s's energy weapon"
 }

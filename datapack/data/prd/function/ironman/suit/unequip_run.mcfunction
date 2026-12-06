@@ -11,10 +11,13 @@ execute unless data storage prd:ironman ctx.force_unequip if score @s prd.ironma
 execute unless data storage prd:ironman ctx.force_unequip if score @s prd.ironman.deploy_mode matches 1 unless entity @e[type=minecraft:marker,tag=prd.ironman.gantry,distance=..6] run return 0
 
 # Refund remaining durability ONLY for verified prd_ironman_armor:1b pieces when deploy_mode == 4, then remove suit armor
+data remove storage prd:ironman ctx.eq
+execute if score @s prd.ironman.deploy_mode matches 4 if score @s prd.ironman.uses_nano matches 1 run data modify storage prd:ironman ctx.eq set from entity @s equipment
 function prd:ironman/suit/refund_nano_slot {slot:"head"}
 function prd:ironman/suit/refund_nano_slot {slot:"chest"}
 function prd:ironman/suit/refund_nano_slot {slot:"legs"}
 function prd:ironman/suit/refund_nano_slot {slot:"feet"}
+data remove storage prd:ironman ctx.eq
 # Strip any smuggled suit armor pieces from inventory (prevents armor duplication)
 clear @s *[minecraft:custom_data~{prd_ironman_armor:1b}]
 
@@ -44,6 +47,7 @@ execute if score @s prd.ironman.combat matches 1 if data storage prd:ironman ctx
 scoreboard players operation #unequip_mode prd.ironman.state = @s prd.ironman.deploy_mode
 function prd:ironman/parts/cleanup_owner
 tag @s remove prd.ironman.wearing
+tag @s remove prd.ironman.nano_deploying
 tag @s remove prd.ironman.cfg_head
 tag @s remove prd.ironman.cfg_chest
 tag @s remove prd.ironman.cfg_legs

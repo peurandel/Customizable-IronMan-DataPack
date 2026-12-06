@@ -1,0 +1,2 @@
+$item replace entity @s armor.$(slot) with $(id) 1
+$item modify entity @s armor.$(slot) prd:ironman/stamp_suit_armor

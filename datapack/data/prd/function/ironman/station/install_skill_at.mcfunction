@@ -21,12 +21,8 @@ execute store result storage prd:ironman ctx.slot int 1 run scoreboard players g
 function prd:ironman/station/install_skill_slot with storage prd:ironman ctx
 data modify block ~ ~ ~ Items[{Slot:0b}].components."minecraft:custom_data".prd_ironman set from storage prd:ironman ctx.st_core
 
-# Count-safe consumption from barrel slot 5
-scoreboard players set #cnt prd.ironman.state 1
-execute if data block ~ ~ ~ Items[{Slot:5b}].count store result score #cnt prd.ironman.state run data get block ~ ~ ~ Items[{Slot:5b}].count
-scoreboard players remove #cnt prd.ironman.state 1
-execute if score #cnt prd.ironman.state matches ..0 run data remove block ~ ~ ~ Items[{Slot:5b}]
-execute if score #cnt prd.ironman.state matches 1.. store result block ~ ~ ~ Items[{Slot:5b}].count int 1 run scoreboard players get #cnt prd.ironman.state
+# Count-safe consumption from barrel slot 5 (0 block-NBT ops)
+item modify block ~ ~ ~ container.5 prd:ironman/dec_1
 
 playsound minecraft:block.anvil.use block @a[distance=..16] ~ ~ ~ 0.6 1.5
 tellraw @s [{text:"[IronMan] Installed Skill Module: ",color:"green"},{storage:"prd:ironman",nbt:"ctx.st_skill.name",color:"gold"}]

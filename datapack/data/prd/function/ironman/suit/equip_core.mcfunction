@@ -25,12 +25,15 @@ execute if score #mode prd.ironman.state matches 2 unless data storage prd:ironm
 execute if score #mode prd.ironman.state matches 4 unless data storage prd:ironman ctx.core{uses_nanoparticles:1b} run tellraw @s {text:"[IronMan] NANO_DEPLOY requires uses_nanoparticles:1b on the core.",color:"red"}
 execute if score #mode prd.ironman.state matches 4 unless data storage prd:ironman ctx.core{uses_nanoparticles:1b} run return 0
 
-# Backup existing player armor before touching equipment slots
+# Backup existing player armor via single equipment NBT copy (8 -> 1 entity serialization)
 data modify storage prd:ironman ctx.saved_armor set value {}
-execute if data entity @s equipment.head.id run data modify storage prd:ironman ctx.saved_armor.head set from entity @s equipment.head
-execute if data entity @s equipment.chest.id run data modify storage prd:ironman ctx.saved_armor.chest set from entity @s equipment.chest
-execute if data entity @s equipment.legs.id run data modify storage prd:ironman ctx.saved_armor.legs set from entity @s equipment.legs
-execute if data entity @s equipment.feet.id run data modify storage prd:ironman ctx.saved_armor.feet set from entity @s equipment.feet
+data remove storage prd:ironman ctx.eq
+data modify storage prd:ironman ctx.eq set from entity @s equipment
+execute if data storage prd:ironman ctx.eq.head.id run data modify storage prd:ironman ctx.saved_armor.head set from storage prd:ironman ctx.eq.head
+execute if data storage prd:ironman ctx.eq.chest.id run data modify storage prd:ironman ctx.saved_armor.chest set from storage prd:ironman ctx.eq.chest
+execute if data storage prd:ironman ctx.eq.legs.id run data modify storage prd:ironman ctx.saved_armor.legs set from storage prd:ironman ctx.eq.legs
+execute if data storage prd:ironman ctx.eq.feet.id run data modify storage prd:ironman ctx.saved_armor.feet set from storage prd:ironman ctx.eq.feet
+data remove storage prd:ironman ctx.eq
 
 item replace entity @s armor.head with minecraft:air
 item replace entity @s armor.chest with minecraft:air
@@ -47,6 +50,8 @@ function prd:ironman/suit/equip_save_db with storage prd:ironman ctx
 
 # Hydrate hot-path scoreboards (0 macros/tick after this; guarded by if data so defaults stay intact)
 scoreboard players operation @s prd.ironman.deploy_mode = #mode prd.ironman.state
+tag @s remove prd.ironman.nano_deploying
+execute if score @s prd.ironman.deploy_mode matches 4 run tag @s add prd.ironman.nano_deploying
 scoreboard players set @s prd.ironman.uses_nano 0
 execute if data storage prd:ironman ctx.core{uses_nanoparticles:1b} run scoreboard players set @s prd.ironman.uses_nano 1
 scoreboard players set @s prd.ironman.combat 0
@@ -91,12 +96,10 @@ execute if data storage prd:ironman ctx.core.armor.chestplate.item.id run tag @s
 execute if data storage prd:ironman ctx.core.armor.leggings.item.id run tag @s add prd.ironman.cfg_legs
 execute if data storage prd:ironman ctx.core.armor.boots.item.id run tag @s add prd.ironman.cfg_feet
 
-# Cache tech bitmask (bit 0 = flight) & configurable max_fly_speed
-scoreboard players set @s prd.ironman.tech_mask 0
+# Cache configurable max_fly_speed
 scoreboard players set @s prd.ironman.max_fly_speed 0
 scoreboard players set @s prd.ironman.fly_speed 0
 scoreboard players set @s prd.ironman.fly_tick 0
-execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players add @s prd.ironman.tech_mask 1
 execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}] run scoreboard players set @s prd.ironman.max_fly_speed 200
 execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed store result score @s prd.ironman.max_fly_speed run data get storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"}].max_speed
 
@@ -112,11 +115,12 @@ scoreboard players set @s prd.ironman.parts_timer 0
 execute if data storage prd:ironman ctx.dock_parts_launch run function prd:ironman/parts/sync_mask
 execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
 execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players operation #pid prd.ironman.state = @s prd.ironman.pid
-execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 at @e[tag=prd.ironman.dock_target,limit=1] run function prd:ironman/parts/launch_from_dock
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 at @e[type=minecraft:mannequin,tag=prd.ironman.dock_target,distance=..96,limit=1] run function prd:ironman/parts/launch_from_dock
 
 execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 run function prd:ironman/parts/sync_mask
 execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
 execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/launch_all
+execute if score @s prd.ironman.parts_timer matches 1.. run schedule function prd:ironman/loop/parts 1t replace
 
 playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.6 1.4
 tellraw @s [{text:"[IronMan] Suit deployed: ",color:"aqua"},{nbt:"ctx.core.name",storage:"prd:ironman",color:"gold"}]

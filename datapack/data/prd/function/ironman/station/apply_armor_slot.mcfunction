@@ -15,11 +15,7 @@ $data remove storage prd:ironman ctx.st_core.armor.$(piece).item.Slot
 $data modify storage prd:ironman ctx.st_core.armor.$(piece).item.count set value 1
 $execute unless data storage prd:ironman ctx.st_core.armor.$(piece).nano_cost run data modify storage prd:ironman ctx.st_core.armor.$(piece).nano_cost set value 200
 
-# Count-safe consumption from barrel slot
-scoreboard players set #cnt prd.ironman.state 1
-$execute if data block ~ ~ ~ Items[{Slot:$(slot)b}].count store result score #cnt prd.ironman.state run data get block ~ ~ ~ Items[{Slot:$(slot)b}].count
-scoreboard players remove #cnt prd.ironman.state 1
-$execute if score #cnt prd.ironman.state matches ..0 run data remove block ~ ~ ~ Items[{Slot:$(slot)b}]
-$execute if score #cnt prd.ironman.state matches 1.. store result block ~ ~ ~ Items[{Slot:$(slot)b}].count int 1 run scoreboard players get #cnt prd.ironman.state
+# Count-safe consumption from barrel slot (entity-less & 0 block-NBT ops)
+$item modify block ~ ~ ~ container.$(slot) prd:ironman/dec_1
 
 scoreboard players add #installed prd.ironman.state 1

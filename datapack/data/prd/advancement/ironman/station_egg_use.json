@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "use_station_egg": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:custom_data": {
+                "prd_ironman_station_egg": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "prd:ironman/player/on_station_egg_use"
+  }
+}

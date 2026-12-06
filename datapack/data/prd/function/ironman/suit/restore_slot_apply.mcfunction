@@ -1,3 +1,3 @@
-data modify entity @s item set from storage prd:ironman ctx.item
-$item replace entity @e[tag=prd.ironman.this,limit=1] armor.$(slot) from entity @s container.0
-kill @s
+$item replace entity @s armor.$(slot) with $(id) 1
+$item modify entity @s armor.$(slot) {type:"minecraft:set_components",components:$(components)}
+$item modify entity @s armor.$(slot) {type:"minecraft:set_count",count:$(count)}

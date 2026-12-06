@@ -42,7 +42,7 @@ spyglass.json   # VS Code Datapack Helper Plus / Spyglass MC 26.3 설정
 ```bash
 npm install               # Spyglass 정적 분석 의존성 설치
 npm run lint -- --strict  # 구조·JSON + Spyglass MC 26.3 정적 검증
-npm run test:server       # 공식 MC 26.3 헤드리스 서버 기동 및 35종 자동 어설션 테스트
+npm run test:server       # 공식 MC 26.3 헤드리스 서버 기동 및 42종 자동 어설션 테스트
 npm run build             # dist/에 배포용 데이터팩/리소스팩 zip 생성
 npm run check             # lint(--strict) + test:server + build 일괄 실행
 ```

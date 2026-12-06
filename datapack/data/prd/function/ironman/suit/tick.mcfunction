@@ -5,7 +5,7 @@ execute if score @s prd.ironman.energy > @s prd.ironman.max_energy run scoreboar
 
 # 2. Heat passive cooling & overheat state machine
 execute if score @s prd.ironman.heat matches 1.. if score @s prd.ironman.cooling matches 1.. run scoreboard players operation @s prd.ironman.heat -= @s prd.ironman.cooling
-execute if score @s prd.ironman.heat matches ..0 run scoreboard players set @s prd.ironman.heat 0
+execute if score @s prd.ironman.heat matches ..-1 run scoreboard players set @s prd.ironman.heat 0
 execute if score @s prd.ironman.heat >= @s prd.ironman.max_heat run scoreboard players set @s prd.ironman.overheated 1
 execute if score @s prd.ironman.overheated matches 1 if score @s prd.ironman.heat matches ..0 run scoreboard players set @s prd.ironman.overheated 0
 
@@ -20,12 +20,12 @@ execute if score @s prd.ironman.combat matches 1 unless items entity @s weapon.o
 
 # 5. Realistic WASD Flight (0 macros): airborne + sneak (without S brake) engages after brief disengage cooldown
 execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_tick matches 1.. run scoreboard players remove @s prd.ironman.fly_tick 1
-execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_tick matches ..0 if score @s prd.ironman.max_fly_speed matches 1.. unless predicate prd:ironman/on_ground if predicate prd:ironman/sneaking unless predicate prd:ironman/input_backward run function prd:ironman/fly/start
+execute if entity @s[tag=!prd.ironman.flying] if score @s prd.ironman.fly_tick matches ..0 if score @s prd.ironman.max_fly_speed matches 1.. if predicate prd:ironman/fly_start_input run function prd:ironman/fly/start
 execute if entity @s[tag=prd.ironman.flying] run function prd:ironman/fly/tick
 
 # 6. Sequential nanoparticle armor formation (deploy_mode == 4, idle parts) & autonomous parts assembly timeout
-execute if score @s prd.ironman.deploy_mode matches 4 if score @s prd.ironman.parts_timer matches ..0 run function prd:ironman/suit/nano_check
+execute if entity @s[tag=prd.ironman.nano_deploying] if score @s prd.ironman.deploy_mode matches 4 if score @s prd.ironman.parts_timer matches ..0 run function prd:ironman/suit/nano_check
 execute if score @s prd.ironman.parts_timer matches 1.. if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/check_timeout
 
-# 7. Actionbar HUD (0 macros, 5 Hz throttle — actionbar persists 60 ticks)
-execute if entity @s[tag=prd.ironman.wearing] if score #tick4 prd.ironman.state matches 0 run function prd:ironman/suit/hud
+# 7. Actionbar HUD (adaptive: 5 Hz when active, 1 Hz when idle — actionbar persists 60 ticks)
+execute if entity @s[tag=prd.ironman.wearing] if score #tick4 prd.ironman.state matches 0 run function prd:ironman/suit/hud_check

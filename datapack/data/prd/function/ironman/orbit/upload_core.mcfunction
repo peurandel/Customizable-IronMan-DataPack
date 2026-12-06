@@ -22,6 +22,8 @@ execute if score #hand prd.ironman.state matches 2 run data modify storage prd:i
 data remove storage prd:ironman ctx.core_item.Slot
 data modify storage prd:ironman ctx.core_item.count set value 1
 
+scoreboard players add #next_orbit prd.ironman.state 1
+execute store result storage prd:ironman ctx.seq int 1 run scoreboard players get #next_orbit prd.ironman.state
 function prd:ironman/orbit/save_core with storage prd:ironman ctx
 execute if score #hand prd.ironman.state matches 1 run item replace entity @s weapon.mainhand with minecraft:air
 execute if score #hand prd.ironman.state matches 2 run item replace entity @s weapon.offhand with minecraft:air

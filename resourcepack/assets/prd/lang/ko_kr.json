@@ -1,5 +1,4 @@
 {
-  "pack.prd.ironman.name": "커스텀 아이언맨",
   "dialog.prd.ironman.quick.title": "아이언맨 슈트 제어",
   "dialog.prd.ironman.quick.external": "아이언맨 슈트",
   "dialog.prd.ironman.quick.body": "장착 중인 아이언맨 슈트와 주변 슈트 스테이션 제어 메뉴입니다.",
@@ -63,5 +62,7 @@
   "prd.ironman.msg.orbit_resupply_inbound": "[Veronica] 궤도 보급 포드 강하 중!",
   "prd.ironman.msg.orbit_resupply_done": "[Veronica] 궤도 보급 완료 (탄약 완충, 에너지/나노 +50%%, 발열 초기화)!",
   "prd.ironman.msg.orbit_strike_locked": "[Veronica] 궤도 이온 폭격 좌표 고정!",
-  "prd.ironman.msg.orbit_scan": "[Veronica] 위성 스캔 감지 표적 수: "
+  "prd.ironman.msg.orbit_scan": "[Veronica] 위성 스캔 감지 표적 수: ",
+  "death.attack.prd.ironman.energy": "%1$s이(가) 에너지 무기에 증발했습니다",
+  "death.attack.prd.ironman.energy.player": "%1$s이(가) %2$s의 에너지 무기에 증발했습니다"
 }

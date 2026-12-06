@@ -7,8 +7,7 @@ scoreboard players set @s prd.ironman.ctrl_cd 4
 execute store result score @s prd.ironman.slot run data get entity @s SelectedItemSlot
 
 # Sneak + Right-Click: offslot -> unequip suit; other slot -> cycle skills in slot
-execute if predicate prd:ironman/sneaking if score @s prd.ironman.slot = @s prd.ironman.offslot run return run function prd:ironman/suit/unequip
-execute if predicate prd:ironman/sneaking run return run function prd:ironman/skill/cycle_slot
+execute if predicate prd:ironman/sneaking run return run function prd:ironman/skill/on_ctrl_sneak
 
 # Normal Right-Click: ignore offslot (prevents accidental unequip), otherwise cast active skill
 execute if score @s prd.ironman.slot = @s prd.ironman.offslot run return 0

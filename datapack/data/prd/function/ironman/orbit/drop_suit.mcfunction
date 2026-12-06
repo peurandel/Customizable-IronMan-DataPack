@@ -9,6 +9,8 @@ function prd:ironman/orbit/load_core with storage prd:ironman ctx
 execute unless data storage prd:ironman ctx.core_item.id run tellraw @s {translate:"prd.ironman.msg.orbit_empty",fallback:"[Veronica] No suit core in orbital reserve. Upload one first.",color:"red"}
 execute unless data storage prd:ironman ctx.core_item.id run data remove storage prd:ironman ctx
 execute unless data storage prd:ironman ctx.core_item.id run return 0
+scoreboard players set #pod_seq prd.ironman.state 0
+execute if data storage prd:ironman ctx.seq store result score #pod_seq prd.ironman.state run data get storage prd:ironman ctx.seq
 data remove storage prd:ironman ctx
 
 # Prevent launching two simultaneous suit drop pods for the same pilot
