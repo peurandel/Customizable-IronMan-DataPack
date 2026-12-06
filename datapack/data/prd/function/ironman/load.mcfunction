@@ -6,8 +6,10 @@ scoreboard objectives add prd.ironman.st_mode trigger
 scoreboard objectives add prd.ironman.st_off trigger
 scoreboard objectives add prd.ironman.st_skill trigger
 scoreboard objectives add prd.ironman.part_cmd trigger
+scoreboard objectives add prd.ironman.orbit_cmd trigger
 scoreboard objectives add prd.ironman.deaths deathCount
 scoreboard objectives add prd.ironman.use_cd dummy
+scoreboard objectives add prd.ironman.orbit_cd dummy
 
 # Deployment & suit mode state
 scoreboard objectives add prd.ironman.deploy_mode dummy
@@ -48,9 +50,10 @@ scoreboard objectives add prd.ironman.regen_n dummy
 scoreboard objectives add prd.ironman.ammo dummy
 scoreboard objectives add prd.ironman.max_ammo dummy
 
-# Initialize persistent storage roots only if absent so /reload preserves player & dock data
+# Initialize persistent storage roots only if absent so /reload preserves player, dock & orbit data
 execute unless data storage prd:ironman players run data modify storage prd:ironman players set value {}
 execute unless data storage prd:ironman docks run data modify storage prd:ironman docks set value {}
+execute unless data storage prd:ironman orbit run data modify storage prd:ironman orbit set value {}
 data modify storage prd:ironman registry set value {skills:{},techs:{},modes:{}}
 data remove storage prd:ironman ctx
 

@@ -66,6 +66,16 @@
         "type": "minecraft:show_dialog",
         "dialog": "prd:ironman/parts_menu"
       }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.quick.orbit",
+        "fallback": "Veronica Orbit Satellite"
+      },
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "prd:ironman/orbit_menu"
+      }
     }
   ],
   "exit_action": {

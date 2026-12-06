@@ -82,6 +82,26 @@
         "type": "minecraft:run_command",
         "command": "/trigger prd.ironman.cmd set 31"
       }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.summon_parts",
+        "fallback": "Summon Parts from Dock (96m)"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 32"
+      }
+    },
+    {
+      "label": {
+        "translate": "dialog.prd.ironman.dock.dock_hand",
+        "fallback": "Dock Held Core"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger prd.ironman.cmd set 33"
+      }
     }
   ],
   "exit_action": {

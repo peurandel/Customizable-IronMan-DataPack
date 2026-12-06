@@ -97,16 +97,21 @@ execute if data storage prd:ironman ctx.core.techs[{id:"prd:ironman/tech/flight"
 
 tag @s add prd.ironman.wearing
 tag @s add prd.ironman.this
-# Immediate full armor equip for direct_chest (0), armory_gantry (1), and boarded armor_stand_dock (2)
-execute if score @s prd.ironman.deploy_mode matches 0..2 run function prd:ironman/suit/wear_all
+# Immediate full armor equip for direct_chest (0), armory_gantry (1), and close-boarded armor_stand_dock (2)
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 0..2 run function prd:ironman/suit/wear_all
 tag @s remove prd.ironman.this
 
-# Autonomous homing parts launch for remote_parts_summon (3, MK42)
+# Autonomous homing parts launch: from docked mannequin (ctx.dock_parts_launch) OR remote_parts_summon (mode 3)
 scoreboard players set @s prd.ironman.arrived_mask 0
 scoreboard players set @s prd.ironman.parts_timer 0
-execute if score @s prd.ironman.deploy_mode matches 3 run function prd:ironman/parts/sync_mask
-execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
-execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/launch_all
+execute if data storage prd:ironman ctx.dock_parts_launch run function prd:ironman/parts/sync_mask
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players operation #pid prd.ironman.state = @s prd.ironman.pid
+execute if data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.arrived_mask matches ..14 at @e[tag=prd.ironman.dock_target,limit=1] run function prd:ironman/parts/launch_from_dock
+
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 run function prd:ironman/parts/sync_mask
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run scoreboard players set @s prd.ironman.parts_timer 160
+execute unless data storage prd:ironman ctx.dock_parts_launch if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.arrived_mask matches ..14 run function prd:ironman/parts/launch_all
 
 playsound minecraft:block.beacon.activate player @s ~ ~ ~ 0.6 1.4
 tellraw @s [{text:"[IronMan] Suit deployed: ",color:"aqua"},{nbt:"ctx.core.name",storage:"prd:ironman",color:"gold"}]

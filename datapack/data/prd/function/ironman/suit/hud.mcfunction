@@ -12,7 +12,7 @@ execute if score @s prd.ironman.uses_nano matches 1 run data modify storage prd:
 execute if score @s prd.ironman.max_ammo matches 1.. run data modify storage prd:ironman ctx.hud append value {text:"  A:",color:"yellow"}
 execute if score @s prd.ironman.max_ammo matches 1.. run data modify storage prd:ironman ctx.hud append value {score:{name:"@s",objective:"prd.ironman.ammo"},color:"yellow"}
 
-execute if score @s prd.ironman.deploy_mode matches 3 if score @s prd.ironman.parts_timer matches 1.. run data modify storage prd:ironman ctx.hud append value {text:"  [ASSEMBLING]",color:"aqua",bold:true}
+execute if score @s prd.ironman.parts_timer matches 1.. run data modify storage prd:ironman ctx.hud append value {text:"  [ASSEMBLING]",color:"aqua",bold:true}
 execute if score @s prd.ironman.combat matches 1 run data modify storage prd:ironman ctx.hud append value {text:"  [COMBAT]",color:"red",bold:true}
 execute if score @s prd.ironman.cd matches 1.. run data modify storage prd:ironman ctx.hud append value {text:"  CD:",color:"gray"}
 execute if score @s prd.ironman.cd matches 1.. run data modify storage prd:ironman ctx.hud append value {score:{name:"@s",objective:"prd.ironman.cd"},color:"white"}
