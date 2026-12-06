@@ -1,1 +1,0 @@
-$function mk61:player/suit/skill/$(num)/main with storage prd:this entity

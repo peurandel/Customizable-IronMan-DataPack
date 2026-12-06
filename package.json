@@ -1,0 +1,17 @@
+{
+  "name": "customizable-ironman-datapack",
+  "version": "2.0.0-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "build": "python3 scripts/build.py",
+    "test:server": "bash scripts/test_server.sh",
+    "check": "npm run lint && npm run test:server && npm run build"
+  },
+  "devDependencies": {
+    "@spyglassmc/core": "0.4.59",
+    "@spyglassmc/java-edition": "0.3.74",
+    "@spyglassmc/mcdoc": "0.3.63"
+  }
+}
