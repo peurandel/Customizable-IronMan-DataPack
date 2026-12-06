@@ -82,7 +82,11 @@ until [[ -f "$LOG" ]] && grep -q 'Done (' "$LOG"; do
 done
 
 printf 'datapack list\nforceload add -16 -16 16 16\n' >&3
-sleep 1
+UNTIL_FORCELOAD=$((SECONDS + 15))
+until grep -q 'Marked 9 chunks' "$LOG" || (( SECONDS >= UNTIL_FORCELOAD )); do
+  sleep 0.2
+done
+sleep 0.5
 printf 'function prd:ironman/_test/smoke\nforceload remove -16 -16 16 16\nstop\n' >&3
 wait "$SERVER_PID"
 SERVER_PID=""

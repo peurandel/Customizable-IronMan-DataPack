@@ -24,6 +24,12 @@ execute store result storage prd:ironman ctx.core_item.components."minecraft:cus
 execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.nano.current int 1 run scoreboard players get @s prd.ironman.nano
 execute store result storage prd:ironman ctx.core_item.components."minecraft:custom_data".prd_ironman.resources.ammo.current int 1 run scoreboard players get @s prd.ironman.ammo
 
+# Exit combat mode safely before wiping DB (defer_return keeps saved_offhand for post-respawn)
+execute if score @s prd.ironman.combat matches 1 unless data storage prd:ironman ctx.defer_return run data modify storage prd:ironman ctx.suppress_msg set value 1b
+execute if score @s prd.ironman.combat matches 1 unless data storage prd:ironman ctx.defer_return run function prd:ironman/suit/combat_off
+execute if score @s prd.ironman.combat matches 1 if data storage prd:ironman ctx.defer_return run clear @s *[minecraft:custom_data~{prd_ironman_ctrl:1b}]
+execute if score @s prd.ironman.combat matches 1 if data storage prd:ironman ctx.defer_return if items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] run item replace entity @s weapon.offhand with minecraft:air
+
 # Clear wearing/mode state immediately
 tag @s remove prd.ironman.wearing
 tag @s remove prd.ironman.cfg_head
@@ -33,6 +39,8 @@ tag @s remove prd.ironman.cfg_feet
 scoreboard players set @s prd.ironman.combat 0
 scoreboard players set @s prd.ironman.overheated 0
 scoreboard players set @s prd.ironman.wear_cd 0
+scoreboard players set @s prd.ironman.cd 0
+scoreboard players set @s prd.ironman.ctrl_cd 0
 
 # If defer_return=1b (keep_inventory=true death), save synced core_item back to DB for post-respawn restore
 execute if data storage prd:ironman ctx.defer_return run return run function prd:ironman/suit/unequip_defer

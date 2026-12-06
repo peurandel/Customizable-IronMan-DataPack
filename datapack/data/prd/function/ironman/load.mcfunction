@@ -9,9 +9,20 @@ scoreboard objectives add prd.ironman.use_cd dummy
 scoreboard objectives add prd.ironman.deploy_mode dummy
 scoreboard objectives add prd.ironman.uses_nano dummy
 scoreboard objectives add prd.ironman.combat dummy
+scoreboard objectives add prd.ironman.slot dummy
 scoreboard objectives add prd.ironman.offslot dummy
 scoreboard objectives add prd.ironman.tech_mask dummy
 scoreboard objectives add prd.ironman.wear_cd dummy
+scoreboard objectives add prd.ironman.cd dummy
+scoreboard objectives add prd.ironman.ctrl_cd dummy
+
+# Zero-macro projectile runtime scoreboards
+scoreboard objectives add prd.ironman.p_owner dummy
+scoreboard objectives add prd.ironman.p_dmg dummy
+scoreboard objectives add prd.ironman.p_rad dummy
+scoreboard objectives add prd.ironman.p_spd dummy
+scoreboard objectives add prd.ironman.p_home dummy
+scoreboard objectives add prd.ironman.p_life dummy
 
 # 4-axis hot-path resource scoreboards (0 macros/tick)
 scoreboard objectives add prd.ironman.energy dummy

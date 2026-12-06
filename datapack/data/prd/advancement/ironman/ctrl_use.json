@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "use_ctrl": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "predicates": {
+            "minecraft:custom_data": {
+              "prd_ironman_ctrl": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "prd:ironman/skill/on_ctrl_use"
+  }
+}

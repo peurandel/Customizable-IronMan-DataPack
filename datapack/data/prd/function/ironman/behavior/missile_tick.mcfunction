@@ -1,0 +1,17 @@
+# 0-macro per-tick flight and homing update for a missile marker
+scoreboard players remove @s prd.ironman.p_life 1
+execute if score @s prd.ironman.p_life matches ..0 run return run function prd:ironman/behavior/missile_detonate
+
+scoreboard players operation #m_owner prd.ironman.state = @s prd.ironman.p_owner
+
+# Homing lock onto nearest non-owner targetable entity within 12 blocks (when p_home >= 1)
+execute if score @s prd.ironman.p_home matches 1.. as @e[type=!#prd:ironman/non_targetable,distance=..12,sort=nearest] unless score @s prd.ironman.pid = #m_owner prd.ironman.state run tag @s add prd.ironman.m_cand
+execute if entity @e[tag=prd.ironman.m_cand] run tp @s ~ ~ ~ facing entity @e[tag=prd.ironman.m_cand,sort=nearest,limit=1] eyes
+tag @e[tag=prd.ironman.m_cand] remove prd.ironman.m_cand
+
+# Sub-step forward movement (each step = 0.4 blocks)
+scoreboard players operation #m_steps prd.ironman.state = @s prd.ironman.p_spd
+execute if score #m_steps prd.ironman.state matches ..0 run scoreboard players set #m_steps prd.ironman.state 4
+scoreboard players set #m_hit prd.ironman.state 0
+function prd:ironman/behavior/missile_step
+execute if score #m_hit prd.ironman.state matches 1 run function prd:ironman/behavior/missile_detonate

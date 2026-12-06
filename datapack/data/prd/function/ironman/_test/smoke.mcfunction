@@ -1,4 +1,4 @@
-# Automated Milestone 2 Headless Server Test Suite (excluded from release zip)
+# Automated Milestone 2 + Milestone 3 Headless Server Test Suite (excluded from release zip)
 scoreboard players set #pass prd.ironman.state 0
 
 # === Test 1: load, #prd:ironman/register hook, dynamic skill dispatch ===
@@ -12,9 +12,11 @@ execute unless score #pass prd.ironman.state matches 1 run say [TEST_1_FAIL]
 
 # Prepare isolated test dummy wearing original diamond chestplate
 kill @e[tag=prd.ironman._test_dummy]
+kill @e[tag=prd.ironman._test_target]
 kill @e[tag=prd.ironman.gantry]
+kill @e[tag=prd.ironman.proj]
 kill @e[type=minecraft:item]
-summon minecraft:armor_stand 0 10 0 {NoGravity:1b,Tags:["prd.ironman._test_dummy"]}
+summon minecraft:armor_stand 0 10 0 {NoGravity:1b,Rotation:[0.0f,0.0f],Tags:["prd.ironman._test_dummy"]}
 item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.chest with minecraft:diamond_chestplate 1
 
 # === Test 2: direct_chest equip, armor backup, vanishing_curse, 4-axis hydration ===
@@ -73,14 +75,12 @@ execute unless score #t5 prd.ironman.state matches 1 run say [TEST_5_FAIL]
 data remove storage prd:ironman ctx
 data modify storage prd:ironman ctx.core_item set value {id:"minecraft:beacon",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_nano",name:"TEST-NANO",deployment_mode:"nano_deploy",uses_nanoparticles:1b,offslot:8,resources:{energy:{current:1000,max:1000,regen:0},heat:{current:0,max:100,cooling:1},nano:{current:1000,max:1000,regen:0},ammo:{current:0,max:0}},techs:[],armor:{chestplate:{nano_cost:300,item:{id:"minecraft:leather_chestplate",count:1}},helmet:{nano_cost:200,item:{id:"minecraft:leather_helmet",count:1}}}}}}}
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #res prd.ironman.state run function prd:ironman/suit/equip_core
-# 4 ticks -> chest deploys (cost 300 => nano 700)
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/tick
 scoreboard players set #t6_mid prd.ironman.state 0
 execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #res prd.ironman.state matches 1 if score @s prd.ironman.nano matches 700 if items entity @s armor.chest minecraft:leather_chestplate[minecraft:custom_data~{prd_ironman_armor:1b}] run scoreboard players set #t6_mid prd.ironman.state 1
-# Exploit check: equip fake non-suit diamond helmet (must NOT be wiped or refunded)
 item replace entity @e[tag=prd.ironman._test_dummy,limit=1] armor.head with minecraft:diamond_helmet[minecraft:max_damage=999] 1
 data remove storage prd:ironman ctx
 execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
@@ -105,10 +105,96 @@ execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @s[tag=!prd.ironman
 execute if score #t7 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
 execute if score #t7 prd.ironman.state matches 1 run say [TEST_7_PASS]
 execute unless score #t7 prd.ironman.state matches 1 run say [TEST_7_FAIL]
-
-# Cleanup test artifacts
-kill @e[tag=prd.ironman._test_dummy]
-kill @e[tag=prd.ironman.gantry]
 kill @e[type=minecraft:item]
 
-execute if score #pass prd.ironman.state matches 7 run say [PRD_SMOKE_PASS]
+# === Test 8: Combat mode toggle backs up & restores offhand totem safely ===
+item replace entity @e[tag=prd.ironman._test_dummy,limit=1] weapon.offhand with minecraft:totem_of_undying 1
+data remove storage prd:ironman ctx
+data modify storage prd:ironman ctx.core_item set value {id:"minecraft:heart_of_the_sea",count:1,components:{"minecraft:custom_data":{prd_ironman:{schema:2,suit_id:"prd:test_combat",name:"TEST-COMBAT",deployment_mode:"direct_chest",uses_nanoparticles:1b,offslot:8,resources:{energy:{current:200,max:1000,regen:0},heat:{current:0,max:100,cooling:0},nano:{current:100,max:100,regen:0},ammo:{current:3,max:10}},techs:[],slots:[[{id:"prd:light",name:"Light",behavior:"prd:ironman/behavior/raycast_beam",cooldown:5,cost:{energy:15,heat:10,nano:0,ammo:0},stats:{damage:6,range:20,pierce:0,style:0}},{id:"prd:heavy",name:"Heavy",behavior:"prd:ironman/behavior/raycast_beam",cooldown:20,cost:{energy:120,heat:95,nano:20,ammo:0},stats:{damage:20,range:30,pierce:1,style:1}}],[{id:"prd:missile",name:"Missile",behavior:"prd:ironman/behavior/homing_missile",cooldown:5,cost:{energy:10,heat:5,nano:0,ammo:1},stats:{damage:10,radius:3,speed:5,homing_range:12,life:20}}],[{id:"prd:addon_skill",name:"Addon",behavior:"prd:ironman/_test/custom_addon_skill",cooldown:0,cost:{energy:5,heat:0,nano:0,ammo:0},stats:{custom_power:77}}]],armor:{chestplate:{nano_cost:0,item:{id:"minecraft:iron_chestplate",count:1}}}}}}}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/equip_core
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/toggle_combat
+scoreboard players set #t8_mid prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score @s prd.ironman.combat matches 1 if items entity @s weapon.offhand minecraft:stick[minecraft:custom_data~{prd_ironman_ctrl:1b}] run scoreboard players set #t8_mid prd.ironman.state 1
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/toggle_combat
+scoreboard players set #t8 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #t8_mid prd.ironman.state matches 1 if score @s prd.ironman.combat matches 0 if items entity @s weapon.offhand minecraft:totem_of_undying run scoreboard players set #t8 prd.ironman.state 1
+execute if score #t8 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t8 prd.ironman.state matches 1 run say [TEST_8_PASS]
+execute unless score #t8 prd.ironman.state matches 1 run say [TEST_8_FAIL]
+
+# === Test 9: Parameterized 4-axis skill evaluation (Light vs Heavy same behavior, cooldown & overheat rejection) ===
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.slot 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #c1 prd.ironman.state run function prd:ironman/skill/trigger_slot
+# Immediately retry while cd=5 -> must reject (0) with no extra drain (energy stays 185, heat 10)
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #c2 prd.ironman.state run function prd:ironman/skill/trigger_slot
+# Cycle slot 0 from Light -> Heavy, reset cd, cast Heavy (energy 185-120=65, nano 100-20=80, heat 10+95 -> 100 & overheated=1)
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/cycle_slot
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #c3 prd.ironman.state run function prd:ironman/skill/trigger_slot
+# Retry while overheated=1 (even with cd=0) -> must reject (0) with energy still 65
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s store result score #c4 prd.ironman.state run function prd:ironman/skill/trigger_slot
+scoreboard players set #t9 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if score #c1 prd.ironman.state matches 1 if score #c2 prd.ironman.state matches 0 if score #c3 prd.ironman.state matches 1 if score #c4 prd.ironman.state matches 0 if score @s prd.ironman.energy matches 65 if score @s prd.ironman.nano matches 80 if score @s prd.ironman.overheated matches 1 run scoreboard players set #t9 prd.ironman.state 1
+execute if score #t9 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t9 prd.ironman.state matches 1 run say [TEST_9_PASS]
+execute unless score #t9 prd.ironman.state matches 1 run say [TEST_9_FAIL]
+
+# === Test 10: Live raycast_beam hits real mob 6 blocks ahead and deals parameterized prd:energy damage ===
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.heat 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.overheated 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.energy 500
+# Cycle slot 0 back to Light (damage 6)
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/cycle_slot
+summon minecraft:husk 0 10 6 {NoAI:1b,NoGravity:1b,Tags:["prd.ironman._test_target"]}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/trigger_slot
+scoreboard players set #hp prd.ironman.state 20
+execute store result score #hp prd.ironman.state run data get entity @e[tag=prd.ironman._test_target,limit=1] Health
+scoreboard players set #t10 prd.ironman.state 0
+execute if entity @e[tag=prd.ironman._test_target] if score #hp prd.ironman.state matches 1..15 run scoreboard players set #t10 prd.ironman.state 1
+execute if score #t10 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t10 prd.ironman.state matches 1 run say [TEST_10_PASS]
+execute unless score #t10 prd.ironman.state matches 1 run say [TEST_10_FAIL]
+kill @e[tag=prd.ironman._test_target]
+
+# === Test 11: Live homing_missile deducts ammo, flies, detonates on target, and cleans itself up ===
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.slot 1
+summon minecraft:husk 0 10 5 {NoAI:1b,NoGravity:1b,Tags:["prd.ironman._test_target"]}
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/trigger_slot
+# Tick missile 4 times (4 * 2.0 blocks = 8 blocks >= 5 blocks)
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+execute as @e[type=minecraft:marker,tag=prd.ironman.proj.missile] at @s run function prd:ironman/behavior/missile_tick
+scoreboard players set #hp prd.ironman.state 20
+execute store result score #hp prd.ironman.state run data get entity @e[tag=prd.ironman._test_target,limit=1] Health
+scoreboard players set #t11 prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] if entity @e[tag=prd.ironman._test_target] if score @s prd.ironman.ammo matches 2 if score #hp prd.ironman.state matches 1..12 unless entity @e[type=minecraft:marker,tag=prd.ironman.proj.missile] run scoreboard players set #t11 prd.ironman.state 1
+execute if score #t11 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t11 prd.ironman.state matches 1 run say [TEST_11_PASS]
+execute unless score #t11 prd.ironman.state matches 1 run say [TEST_11_FAIL]
+kill @e[tag=prd.ironman._test_target]
+
+# === Test 12: External addon custom behavior via dynamic dispatch ===
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.cd 0
+scoreboard players set @e[tag=prd.ironman._test_dummy,limit=1] prd.ironman.slot 2
+scoreboard players set #addon_ran prd.ironman.state 0
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/skill/trigger_slot
+scoreboard players set #t12 prd.ironman.state 0
+execute if score #addon_ran prd.ironman.state matches 77 run scoreboard players set #t12 prd.ironman.state 1
+execute if score #t12 prd.ironman.state matches 1 run scoreboard players add #pass prd.ironman.state 1
+execute if score #t12 prd.ironman.state matches 1 run say [TEST_12_PASS]
+execute unless score #t12 prd.ironman.state matches 1 run say [TEST_12_FAIL]
+
+# Cleanup test artifacts
+data remove storage prd:ironman ctx
+execute as @e[tag=prd.ironman._test_dummy,limit=1] at @s run function prd:ironman/suit/unequip
+kill @e[tag=prd.ironman._test_dummy]
+kill @e[tag=prd.ironman._test_target]
+kill @e[tag=prd.ironman.gantry]
+kill @e[tag=prd.ironman.proj]
+kill @e[type=minecraft:item]
+
+execute if score #pass prd.ironman.state matches 12 run say [PRD_SMOKE_PASS]

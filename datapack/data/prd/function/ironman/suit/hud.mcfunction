@@ -13,6 +13,8 @@ execute if score @s prd.ironman.max_ammo matches 1.. run data modify storage prd
 execute if score @s prd.ironman.max_ammo matches 1.. run data modify storage prd:ironman ctx.hud append value {score:{name:"@s",objective:"prd.ironman.ammo"},color:"yellow"}
 
 execute if score @s prd.ironman.combat matches 1 run data modify storage prd:ironman ctx.hud append value {text:"  [COMBAT]",color:"red",bold:true}
+execute if score @s prd.ironman.cd matches 1.. run data modify storage prd:ironman ctx.hud append value {text:"  CD:",color:"gray"}
+execute if score @s prd.ironman.cd matches 1.. run data modify storage prd:ironman ctx.hud append value {score:{name:"@s",objective:"prd.ironman.cd"},color:"white"}
 
 title @s actionbar {storage:"prd:ironman",nbt:"ctx.hud",interpret:true}
 data remove storage prd:ironman ctx.hud

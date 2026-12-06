@@ -13,8 +13,13 @@ execute if score @s prd.ironman.overheated matches 1 if score @s prd.ironman.hea
 execute if score @s prd.ironman.uses_nano matches 1 if score @s prd.ironman.regen_n matches 1.. if score @s prd.ironman.nano < @s prd.ironman.max_nano run scoreboard players operation @s prd.ironman.nano += @s prd.ironman.regen_n
 execute if score @s prd.ironman.uses_nano matches 1 if score @s prd.ironman.nano > @s prd.ironman.max_nano run scoreboard players operation @s prd.ironman.nano = @s prd.ironman.max_nano
 
-# 4. Sequential nanoparticle armor formation (deploy_mode == 4)
+# 4. Skill cooldowns & F-key swap panic-exit from combat mode (0 macros)
+execute if score @s prd.ironman.cd matches 1.. run scoreboard players remove @s prd.ironman.cd 1
+execute if score @s prd.ironman.ctrl_cd matches 1.. run scoreboard players remove @s prd.ironman.ctrl_cd 1
+execute if score @s prd.ironman.combat matches 1 unless items entity @s weapon.offhand *[minecraft:custom_data~{prd_ironman_ctrl:1b}] run function prd:ironman/suit/combat_off
+
+# 5. Sequential nanoparticle armor formation (deploy_mode == 4)
 execute if score @s prd.ironman.deploy_mode matches 4 run function prd:ironman/suit/nano_check
 
-# 5. Actionbar HUD (0 macros)
+# 6. Actionbar HUD (0 macros)
 function prd:ironman/suit/hud
